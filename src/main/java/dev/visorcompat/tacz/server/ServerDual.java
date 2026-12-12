@@ -71,6 +71,21 @@ public final class ServerDual {
    if(!held){s.triggers[h].reset();s.operators[h].cancelReload();s.operators[h].aim(false);continue;}
    s.triggers[h].input(held,down&&!jam);
    if(jam)continue;
+   int assistingGrip = h == 0 ? m.offGrip() : m.mainGrip();
+   if (assistingGrip == DualNetwork.CYCLE_OTHER_HAND && !(h == 0 ? m.offHeld() : m.mainHeld())) {
+    var item = s.stacks[h];
+    var other = s.stacks[1-h];
+    var vanillaOffhand = p.getOffhandItem();
+    if (Profiles.bolt(item) && (other.isEmpty() || Profiles.get(other) != null)
+        && (vanillaOffhand.isEmpty() || Profiles.get(vanillaOffhand) != null)
+        && validated(p,h) != null && !s.operators[h].getSynIsBolting()
+        && !s.operators[h].getSynReloadState().getStateType().isReloading()
+        && !dev.visorcompat.tacz.compat.GunDurabilityCompat.jammed(item)) {
+     var gun = IGun.getIGunOrNull(item);
+     if (gun != null && !gun.hasBulletInBarrel(item) && gun.getCurrentAmmoCount(item) > 0) s.operators[h].bolt();
+    }
+    continue;
+   }
    if((h==0?m.mainReload():m.offReload())&&validated(p,h)!=null){if(DualPhysicalServer.supported(p,s.stacks[h])){DualPhysicalServer.use(p,h);continue;}var gun=IGun.getIGunOrNull(s.stacks[h]);
     var index=com.tacz.guns.api.TimelessAPI.getCommonGunIndex(gun.getGunId(s.stacks[h])).orElse(null);
     if(index!=null&&index.getGunData().getBolt()==com.tacz.guns.resource.pojo.data.gun.Bolt.MANUAL_ACTION&&!gun.hasBulletInBarrel(s.stacks[h])&&gun.getCurrentAmmoCount(s.stacks[h])>0)s.operators[h].bolt();else s.operators[h].reload();

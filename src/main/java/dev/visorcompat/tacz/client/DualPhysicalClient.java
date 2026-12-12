@@ -57,7 +57,24 @@ public final class DualPhysicalClient {
     public static int grip(HandType hand){int i=index(hand);return canceled[i]>0?2:down[i]?1:0;}
     public static void sent(){canceled[0]=canceled[1]=0;}
     public static void reset(){for(int i=0;i<2;i++){down[i]=false;canceled[i]=0;}owner=-1;gunSlot=-1;gunKey="";STATES.clear();}
-    public static void receive(DualNetwork.Physical state){var mc=Minecraft.getInstance();if(mc.player==null||!DualClient.active()||state.slot()<0||state.slot()>8||state.phase()<0||state.phase()>=Phase.values().length||state.pull()<0||state.pull()>14)return;var stack=mc.player.getInventory().getItem(state.slot());if(!Profiles.key(stack).equals(state.key()))return;STATES.put(state.slot(),new Snapshot(state,System.nanoTime()));if(state.cue()>=0){DualEffects.physical(state.slot(),stack,state.cue());for(int i=0;i<2;i++)if(DualClient.boundSlot(hand(i))==state.slot())VisorAPI.client().getInputManager().triggerHapticPulse(hand(1-i),90f,.3f,.025f);}}
+    public static void receive(DualNetwork.Physical state){var mc=Minecraft.getInstance();if(mc.player==null||!DualClient.active()||state.slot()<0||state.slot()>8||state.phase()<0||state.phase()>=Phase.values().length||state.pull()<0||state.pull()>14)return;var stack=mc.player.getInventory().getItem(state.slot());if(!Profiles.key(stack).equals(state.key()))return;
+        HandType gunHand = DualClient.heldOwner(state.slot());
+        if (gunHand != null && supported(gunHand)) {
+            STATES.put(state.slot(), new Snapshot(state, System.nanoTime()));
+            if (state.cue() >= 0) {
+                DualEffects.physical(state.slot(), stack, state.cue());
+                VisorAPI.client().getInputManager().triggerHapticPulse(hand(1-index(gunHand)),90f,.3f,.025f);
+            }
+        }
+    }
+    static void clearSlot(int slot) {
+        STATES.remove(slot);
+        if (owner >= 0 && gunSlot == slot) {
+            canceled[owner] = 2;
+            down[owner] = false;
+            owner = -1;
+        }
+    }
     public static String status(HandType hand){return switch(phase(hand)){case REMOVING->"PULL MAGAZINE DOWN";case OLD_MAG->"RELEASE TO STOW MAGAZINE";case NO_MAG->"MAGAZINE OUT | GRAB POUCH";case NEW_MAG->"INSERT MAGAZINE AND RELEASE";case RACKING,RACKING_EMPTY->"PULL SLIDE AND RELEASE";case NEED_RACK->"RACK SLIDE / USE SLIDE RELEASE";default->"PHYSICAL GLOCK";};}
     public static void guides(PoseStack matrices,HandType hand,GunPose gun){if(!supported(hand)||!DualClient.held(hand)||!CompatSettings.debugCubes())return;var stack=DualClient.stack(hand);var c=CalibrationStore.render(Profiles.key(stack));var profile=Profiles.get(stack);box(matrices,point(hand,Handling.magazine(profile,c)),c.zones().magazine(),.2f,1,.3f);box(matrices,point(hand,Handling.rack(profile,c)),c.zones().rack(),1,.5f,.1f);box(matrices,point(hand,Handling.release(profile,c)),c.zones().release(),.2f,.7f,1);if(phase(hand)==Phase.NO_MAG){var pose=VisorAPI.client().getVRLocalPlayer().getPoseData(PlayerPoseType.RENDER);var forward=pose.getHmd().getRotation().transformDirection(new Vector3f(0,0,-1));box(matrices,Handling.local(gun,Handling.pouch(pose.getHmd().getPosition(),forward,gun.worldScale(),c)),c.zones().pouch(),.2f,1,.3f);}}
     private static void box(PoseStack matrices,Vector3f at,ZoneSizes.Box box,float r,float g,float b){LevelRenderer.renderLineBox(matrices,Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(RenderType.lines()),at.x-box.width()/2,at.y-box.height()/2,at.z-box.depth()/2,at.x+box.width()/2,at.y+box.height()/2,at.z+box.depth()/2,r,g,b,.7f);}

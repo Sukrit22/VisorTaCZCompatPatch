@@ -1,5 +1,19 @@
 # Master test checklist and user results
 
+Use the [per-gun checklist](GUN-CHECKLIST.md) to find each default display, its model and sound references, and its next check.
+
+## Dual wield — free-hand Grab to cycle (0.14.2-alpha.3 test build)
+
+Use matching updated client and server builds. These headset checks are pending.
+
+| ID | Status | Check |
+| --- | --- | --- |
+| DW-CYCLE01 | PENDING | In Physical or Advanced, hold an M700 and holster the other hand's gun. When the HUD says USE TO CYCLE, press Visor Grab once inside the M700's orange zone. Expect one native cycle on the held gun. Repeat with the hands reversed. |
+| DW-CYCLE02 | PENDING | Hold Grab outside the zone and move into it. Expect no cycle until a fresh press. Check that drawing from a nearby populated holster still takes priority. |
+| DW-CYCLE03 | PENDING | Try with an empty M700, with a tool selected in the assisting hand, and in Button mode. The shortcut should leave Grab available to Visor. Confirm the other gun's ammo stays unchanged across all cases. |
+| DW-STOW01 | PENDING | With two held guns, stow one and immediately select a tool in that hand. Watch and listen for a late flash, kick or controller pulse on the tool. Check the still-held gun retains its HUD and responds normally. Repeat with the opposite hand. |
+| DW-STOW02 | PENDING | Press Use and immediately release Grab on the same gun. If both events occur before the next input tick, check that the stowed gun does not start a reload and that the other gun's ammo count stays the same. |
+
 Updated **2026-11-05**. Current working source includes alpha.10 changes and the revolver flick settings; matching client/server, protocol **37**. Build labels remain target-specific; use matching rebuilt artifacts. This file is the active tracker; older release checklists are historical evidence.
 
 ## Revolver flick Use settings — new targeted checks

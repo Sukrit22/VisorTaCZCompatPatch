@@ -15,6 +15,7 @@ public final class DualClient {
     private static final boolean[] held=new boolean[2],trigger=new boolean[2],reload=new boolean[2],jam=new boolean[2];
     private static final boolean[][] owned=new boolean[2][3];
     private static int main=-1,off=-1;
+    private static final boolean[] cycleOther = new boolean[2];
     private static int drawingSlot=-1;
     /** Synchronous permission for a fresh, validated holster Grab only. */
     public static int drawingSlot(){return drawingSlot;}
@@ -36,6 +37,17 @@ public final class DualClient {
     public static boolean assigned(HandType hand){return active()&&Profiles.get(stack(hand))!=null;}
     /** Last accepted hand binding, available during Visor's transient slot collision. */
     public static int boundSlot(HandType hand){return hand==HandType.MAIN?main:off;}
+    static HandType heldOwner(int slot) {
+        var player = Minecraft.getInstance().player;
+        if (player == null || slot < 0 || slot > 8) return null;
+        for (var hand : HandType.values()) {
+            if (!held(hand) || boundSlot(hand) != slot) continue;
+            int selected = hand == HandType.MAIN ? player.getInventory().selected
+                : VisorAPI.client().getVRLocalPlayer().getOffhandSlot();
+            if (selected == slot) return hand;
+        }
+        return null;
+    }
     public static boolean held(HandType hand){return held[index(hand)];}
     private static boolean otherAvailable(HandType hand){var other=hand==HandType.MAIN?HandType.OFFHAND:HandType.MAIN;var stack=stack(other);return !held(other)&&(stack.isEmpty()||Profiles.get(stack)!=null)&&available(other);}
     private static Calibration calibration(HandType hand){
@@ -78,11 +90,17 @@ public final class DualClient {
             if(kind<0)continue;
             int slot=hand==HandType.MAIN?mc.player.getInventory().selected:VisorAPI.client().getVRLocalPlayer().getOffhandSlot();
             if(!event.isPressEvent()&&owned[i][kind]){
-                owned[i][kind]=false;if(kind==0)trigger[i]=false;if(kind==1)jam[i]=false;if(kind==2){held[i]=false;trigger[i]=false;jam[i]=false;DualEffects.clearSlot(hand==HandType.MAIN?main:off);}
+                owned[i][kind]=false;if(kind==0)trigger[i]=false;if(kind==1)jam[i]=false;if(kind==2){held[i]=false;trigger[i]=false;jam[i]=false;reload[i]=false;clearHeldFeedback(boundSlot(hand));}
                 event.setCanceled(true);return true;
             }
             if(event.isCanceled()||!event.isPressEvent()||!available(hand))return false;
             if(slot!=(hand==HandType.MAIN?main:off))return false;
+            if (kind == 2 && !held[i] && canAssistCycle(hand)) {
+                cycleOther[i] = true;
+                owned[i][kind] = true;
+                event.setCanceled(true);
+                return true;
+            }
             if(kind==2&&FourHolsters.active()&&!held[i]){
                 int mount=FourHolsters.nearby(hand);if(mount<0)return false;
                 int target=FourHolsters.slot(mount);resetHand(i);
@@ -115,6 +133,29 @@ public final class DualClient {
             owned[i][kind]=true;event.setCanceled(true);return true;
         }return false;
     }
+    private static boolean canAssistCycle(HandType free) {
+        if (CompatSettings.handlingMode() == CompatSettings.HandlingMode.BUTTON) return false;
+        if (FourHolsters.active() && FourHolsters.nearby(free) >= 0) return false;
+        HandType holding = free == HandType.MAIN ? HandType.OFFHAND : HandType.MAIN;
+        if (!held(holding) || !available(holding) || !otherAvailable(holding)) return false;
+        var vanillaOffhand = Minecraft.getInstance().player.getOffhandItem();
+        if (!vanillaOffhand.isEmpty() && Profiles.get(vanillaOffhand) == null) return false;
+        var item = stack(holding);
+        if (!Profiles.bolt(item) || heldOwner(boundSlot(holding)) != holding) return false;
+        var gun = com.tacz.guns.api.item.IGun.getIGunOrNull(item);
+        if (gun == null || gun.hasBulletInBarrel(item) || gun.getCurrentAmmoCount(item) <= 0) return false;
+        var pose = pose(holding, PlayerPoseType.TICK);
+        if (pose == null) return false;
+        var point = VisorAPI.client().getVRLocalPlayer().getPoseData(PlayerPoseType.TICK).getHand(free).getPosition();
+        var c = calibration(holding);
+        return dev.visorcompat.tacz.physical.Handling.inside(
+            dev.visorcompat.tacz.physical.Handling.local(pose, point),
+            dev.visorcompat.tacz.physical.Handling.rack(Profiles.get(item), c), c,
+            ZoneSizes.Zone.RACK);
+    }
+    private static int gripInput(HandType hand) {
+        return cycleOther[index(hand)] && available(hand) ? DualNetwork.CYCLE_OTHER_HAND : DualPhysicalClient.grip(hand);
+    }
     public static void tick(boolean ignored){
         FourHolsters.tick();
         if(!active()){reset();return;}
@@ -122,15 +163,20 @@ public final class DualClient {
         var mc=Minecraft.getInstance();int a=mc.player.getInventory().selected,b=VisorAPI.client().getVRLocalPlayer().getOffhandSlot();
         if(a!=main||!Profiles.key(stack(HandType.MAIN)).equals(Profiles.key(mainStack))){resetHand(0);main=a;mainStack=stack(HandType.MAIN);}
         if(b!=off||!Profiles.key(stack(HandType.OFFHAND)).equals(Profiles.key(offStack))){resetHand(1);off=b;offStack=stack(HandType.OFFHAND);}
-        for(var hand:HandType.values())if(!assigned(hand)||!available(hand)){int i=index(hand);held[i]=false;trigger[i]=false;reload[i]=false;jam[i]=false;}
+        for(var hand:HandType.values())if(!assigned(hand)||!available(hand)){int i=index(hand);if(held[i])clearHeldFeedback(boundSlot(hand));held[i]=false;trigger[i]=false;reload[i]=false;jam[i]=false;}
         DualPhysicalClient.tick();
         DualAds.tick();
-        DualNetwork.send(true,main,off,held[0],held[1],trigger[0],trigger[1],reload[0],reload[1],DualAds.aiming(HandType.MAIN),DualAds.aiming(HandType.OFFHAND),jam[0],jam[1],DualPhysicalClient.enabled(),DualPhysicalClient.grip(HandType.MAIN),DualPhysicalClient.grip(HandType.OFFHAND),calibration(HandType.MAIN),calibration(HandType.OFFHAND));DualPhysicalClient.sent();sent=true;reload[0]=reload[1]=false;
+        DualNetwork.send(true,main,off,held[0],held[1],trigger[0],trigger[1],reload[0],reload[1],DualAds.aiming(HandType.MAIN),DualAds.aiming(HandType.OFFHAND),jam[0],jam[1],DualPhysicalClient.enabled(),gripInput(HandType.MAIN),gripInput(HandType.OFFHAND),calibration(HandType.MAIN),calibration(HandType.OFFHAND));DualPhysicalClient.sent();cycleOther[0]=cycleOther[1]=false;sent=true;reload[0]=reload[1]=false;
     }
-    private static void resetHand(int i){int slot=i==0?main:off;DualStatus.clearSlot(slot);DualRecoil.clearSlot(slot);DualEffects.clearSlot(slot);held[i]=trigger[i]=reload[i]=jam[i]=false;for(int j=0;j<3;j++)owned[i][j]=false;}
+    private static void clearHeldFeedback(int slot) {
+        DualPhysicalClient.clearSlot(slot);
+        DualRecoil.clearSlot(slot);
+        DualEffects.clearSlot(slot);
+    }
+    private static void resetHand(int i){cycleOther[0]=cycleOther[1]=false;int slot=i==0?main:off;clearHeldFeedback(slot);DualStatus.clearSlot(slot);held[i]=trigger[i]=reload[i]=jam[i]=false;for(int j=0;j<3;j++)owned[i][j]=false;}
     public static void reset(){
         if(sent&&Minecraft.getInstance().getConnection()!=null)DualNetwork.send(false,main,off,false,false,false,false,false,false,false,false,false,false,false,0,0,Calibration.ZERO,Calibration.ZERO);
-        DualPhysicalClient.reset();DualAds.clear();DualStatus.clear();DualRecoil.clear();DualEffects.clear();sent=false;main=off=-1;mainStack=offStack=ItemStack.EMPTY;
+        cycleOther[0]=cycleOther[1]=false;DualPhysicalClient.reset();DualAds.clear();DualStatus.clear();DualRecoil.clear();DualEffects.clear();sent=false;main=off=-1;mainStack=offStack=ItemStack.EMPTY;
         for(int i=0;i<2;i++){held[i]=trigger[i]=reload[i]=jam[i]=false;for(int j=0;j<3;j++)owned[i][j]=false;}
     }
 }

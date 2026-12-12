@@ -7,7 +7,7 @@ import java.util.*;
 public final class DualRecoil {
  private record Entry(String key,long generation,RecoilMotion motion){}
  private static final Map<Integer,Entry> entries=new HashMap<>();
- public static void receive(CompatNetwork.RecoilShot p){var mc=Minecraft.getInstance();if(mc.player==null||!mc.player.getUUID().equals(p.player())||!DualClient.active()||p.slot()<0||p.slot()>8)return;
+ public static void receive(CompatNetwork.RecoilShot p){var mc=Minecraft.getInstance();if(mc.player==null||!mc.player.getUUID().equals(p.player())||!DualClient.active()||DualClient.heldOwner(p.slot())==null)return;
   var stack=mc.player.getInventory().getItem(p.slot());if(!Profiles.key(stack).equals(p.key()))return;
   var e=entries.get(p.slot());if(e!=null&&p.generation()<e.generation)return;if(e==null||e.generation!=p.generation()||!e.key.equals(p.key())){e=new Entry(p.key(),p.generation(),new RecoilMotion());entries.put(p.slot(),e);}e.motion.add(p.tick(),p.curve());
  }

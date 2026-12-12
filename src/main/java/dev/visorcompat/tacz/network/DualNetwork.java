@@ -3,6 +3,8 @@ import dev.visorcompat.tacz.Calibration;
 import net.minecraftforge.network.NetworkDirection;
 /** Explicit per-hand input; no native selected-slot mutation. */
 public final class DualNetwork {
+ // One-shot client input on the assisting hand. Older servers treat this as a canceled grip.
+ public static final int CYCLE_OTHER_HAND = 3;
  private static long sequence;
  public record Input(long sequence,boolean enabled,int mainSlot,int offSlot,boolean mainHeld,boolean offHeld,boolean mainTrigger,boolean offTrigger,boolean mainReload,boolean offReload,boolean mainAim,boolean offAim,boolean mainJam,boolean offJam,boolean physical,int mainGrip,int offGrip,Calibration mainCalibration,Calibration offCalibration,dev.visorcompat.tacz.GunPose mainPose,dev.visorcompat.tacz.GunPose offPose){}
  public static void send(boolean enabled,int mainSlot,int offSlot,boolean mainHeld,boolean offHeld,boolean mainTrigger,boolean offTrigger,boolean mainReload,boolean offReload,boolean mainAim,boolean offAim,boolean mainJam,boolean offJam,boolean physical,int mainGrip,int offGrip,Calibration mainCalibration,Calibration offCalibration){

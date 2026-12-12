@@ -3586,3 +3586,153 @@ hint = "Place this zone on the pump fore-end. SEMI is the native pump mode; BURS
 title = "Ammo pouch - CYAN"
 color = "#33FFFF"
 hint = "Close the pump, then grab here for a shell. OUT OF AMMO means no compatible reserve. Insertion consumes one shell."
+
+["tacz:scar_h".rack]
+title = "Charging handle"
+color = "#FF9900"
+hint = "Align the orange box with the handle on the moving model part."
+
+["tacz:scar_h".magazine]
+title = "Magazine"
+color = "#33FF55"
+hint = "Align the green box with the loading area on the model."
+
+["tacz:scar_h".pouch]
+title = "Ammo pouch"
+color = "#33FFFF"
+hint = "Check the cyan pouch position relative to the player."
+
+["tacz:scar_h".release]
+title = "Release zone"
+color = "#55FFFF"
+hint = "Adjust the cyan zone in the preview."
+
+["tacz:scar_h".selector]
+title = "Selector zone"
+color = "#FFFF33"
+hint = "Adjust the yellow zone in the preview."
+
+["tacz:scar_l".rack]
+title = "Charging handle"
+color = "#FF9900"
+hint = "Align the orange box with the handle on the moving model part."
+
+["tacz:scar_l".magazine]
+title = "Magazine"
+color = "#33FF55"
+hint = "Align the green box with the loading area on the model."
+
+["tacz:scar_l".pouch]
+title = "Ammo pouch"
+color = "#33FFFF"
+hint = "Check the cyan pouch position relative to the player."
+
+["tacz:scar_l".release]
+title = "Release zone"
+color = "#55FFFF"
+hint = "Adjust the cyan zone in the preview."
+
+["tacz:scar_l".selector]
+title = "Selector zone"
+color = "#FFFF33"
+hint = "Adjust the yellow zone in the preview."
+
+["tacz:ak47".rack]
+title = "Charging handle"
+color = "#FF9900"
+hint = "Align the orange box with the handle on the moving model part."
+
+["tacz:ak47".magazine]
+title = "Magazine"
+color = "#33FF55"
+hint = "Align the green box with the loading area on the model."
+
+["tacz:ak47".pouch]
+title = "Ammo pouch"
+color = "#33FFFF"
+hint = "Check the cyan pouch position relative to the player."
+
+["tacz:ak47".release]
+title = "Release zone"
+color = "#55FFFF"
+hint = "Adjust the cyan zone in the preview."
+
+["tacz:ak47".selector]
+title = "Selector zone"
+color = "#FFFF33"
+hint = "Adjust the yellow zone in the preview."
+
+["tacz:ump45".rack]
+title = "Charging handle"
+color = "#FF9900"
+hint = "Align the orange box with the handle on the moving model part."
+
+["tacz:ump45".magazine]
+title = "Magazine"
+color = "#33FF55"
+hint = "Align the green box with the loading area on the model."
+
+["tacz:ump45".pouch]
+title = "Ammo pouch"
+color = "#33FFFF"
+hint = "Check the cyan pouch position relative to the player."
+
+["tacz:ump45".release]
+title = "Release zone"
+color = "#55FFFF"
+hint = "Adjust the cyan zone in the preview."
+
+["tacz:ump45".selector]
+title = "Selector zone"
+color = "#FFFF33"
+hint = "Adjust the yellow zone in the preview."
+
+["tacz:db_long".rack]
+title = "Barrel group"
+color = "#FF9900"
+hint = "Align the orange box with the moving barrel group in the preview."
+
+["tacz:db_long".magazine]
+title = "Shell loading area"
+color = "#33FF55"
+hint = "Align the green box with the loading area on the model."
+
+["tacz:db_long".pouch]
+title = "Ammo pouch"
+color = "#33FFFF"
+hint = "Check the cyan pouch position relative to the player."
+
+["tacz:db_long".release]
+title = "Release zone"
+color = "#55FFFF"
+hint = "Adjust the cyan zone in the preview."
+
+["tacz:db_long".selector]
+title = "Selector zone"
+color = "#FFFF33"
+hint = "Adjust the yellow zone in the preview."
+
+["tacz:db_short".rack]
+title = "Barrel group"
+color = "#FF9900"
+hint = "Align the orange box with the moving barrel group in the preview."
+
+["tacz:db_short".magazine]
+title = "Shell loading area"
+color = "#33FF55"
+hint = "Align the green box with the loading area on the model."
+
+["tacz:db_short".pouch]
+title = "Ammo pouch"
+color = "#33FFFF"
+hint = "Check the cyan pouch position relative to the player."
+
+["tacz:db_short".release]
+title = "Release zone"
+color = "#55FFFF"
+hint = "Adjust the cyan zone in the preview."
+
+["tacz:db_short".selector]
+title = "Selector zone"
+color = "#FFFF33"
+hint = "Adjust the yellow zone in the preview."

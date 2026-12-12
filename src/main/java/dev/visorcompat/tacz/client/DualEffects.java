@@ -18,16 +18,18 @@ import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 public final class DualEffects {
  private static final DualShotFeedback SHOTS=new DualShotFeedback();
  private static final com.tacz.guns.client.model.SlotModel FLASH=new com.tacz.guns.client.model.SlotModel(true);
- private static HandType hand(int slot){for(var h:HandType.values())if(DualClient.boundSlot(h)==slot)return h;return null;}
  private static int slot(ItemStack stack){var p=Minecraft.getInstance().player;if(p==null)return -1;for(int i=0;i<9;i++)if(p.getInventory().getItem(i)==stack)return i;return -1;}
  public static void receive(DualNetwork.Shot shot){var mc=Minecraft.getInstance();if(!DualClient.active()||mc.player==null||shot.slot()<0||shot.slot()>8||!Profiles.key(mc.player.getInventory().getItem(shot.slot())).equals(Profiles.key(shot.stack())))return;
-  var hand=hand(shot.slot());if(hand==null||!DualClient.held(hand))return;
+  var hand=DualClient.heldOwner(shot.slot());if(hand==null)return;
   var gun=IGun.getIGunOrNull(shot.stack());if(gun==null)return;var display=TimelessAPI.getGunDisplay(shot.stack()).orElse(null);var index=TimelessAPI.getCommonGunIndex(gun.getGunId(shot.stack())).orElse(null);if(display==null||index==null)return;
   SHOTS.fired(shot.slot(),Profiles.key(shot.stack()),System.nanoTime(),shot.silence());
   DualSounds.play(shot.slot(),display.getSounds(shot.silence()?com.tacz.guns.sound.SoundManager.SILENCE_SOUND:com.tacz.guns.sound.SoundManager.SHOOT_SOUND),shot.silence()?.6f:.8f,.9f+mc.player.getRandom().nextFloat()*.125f,64);
   var profile=Profiles.get(shot.stack());
-  // Manual mechanisms eject during their own action stroke; Glock ejects on the confirmed shot.
-  if(profile!=null&&!profile.manualAction()&&!profile.cylinder())eject(shot.slot(),shot.stack(),false);
+  if (profile == null || profile.bolt() || profile.cylinder() || profile.breakAction()) return;
+  String mode = gun.getFireMode(shot.stack()).name();
+  if (!TubeCycle.manual(profile.mechanism(), mode) && !ManualCycle.enabled(shot.stack())) {
+      eject(shot.slot(), shot.stack(), false);
+  }
  }
  public static float cycle(ItemStack stack){return SHOTS.cycle(slot(stack),Profiles.key(stack),System.nanoTime());}
  public static void clearSlot(int slot){SHOTS.clear(slot);}
@@ -42,7 +44,7 @@ public final class DualEffects {
   if(cue==3)eject(slot,stack,true);
  }
  private static void eject(int slot,ItemStack stack,boolean live){
-  var mc=Minecraft.getInstance();var hand=hand(slot);if(mc.player==null||hand==null||!DualClient.held(hand))return;var pose=DualClient.pose(hand,PlayerPoseType.TICK);var profile=Profiles.get(stack);var gun=IGun.getIGunOrNull(stack);if(pose==null||profile==null||gun==null)return;var index=TimelessAPI.getCommonGunIndex(gun.getGunId(stack)).orElse(null);if(index==null)return;
+  var mc=Minecraft.getInstance();var hand=DualClient.heldOwner(slot);if(mc.player==null||hand==null)return;var pose=DualClient.pose(hand,PlayerPoseType.TICK);var profile=Profiles.get(stack);var gun=IGun.getIGunOrNull(stack);if(pose==null||profile==null||gun==null)return;var index=TimelessAPI.getCommonGunIndex(gun.getGunId(stack)).orElse(null);if(index==null)return;
   var c=CalibrationStore.get(Profiles.key(stack));var port=JamProfile.of(profile,c).port();
   var at=new org.joml.Quaternionf(pose.rotation()).transform(port.mul(pose.worldScale())).add(pose.hand());
   var speed=new org.joml.Quaternionf(pose.rotation()).transform(new Vector3f(.8f,.45f,.12f).mul(pose.worldScale()));
