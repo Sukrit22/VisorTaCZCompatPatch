@@ -1,5 +1,16 @@
 # Master test checklist and user results
 
+## Dual Physical hotbar ownership (0.14.2-alpha.4)
+
+Use matching alpha.4 client and server builds. Grip means the Visor hotbar action. The contextual button is the Use or Trigger binding chosen in addon settings.
+
+| ID | Status | Check |
+| --- | --- | --- |
+| DW4-RADIAL | PENDING | Select two guns in Physical. Both appear in hand without pressing Grip. Open each radial, including over a populated mount. Switch one hand to a pickaxe and verify the other hand keeps its item and HUD. Repeat with Four Holsters off and on. |
+| DW4-ASSIST | PENDING | With M700 held and an empty slot selected on the other hand, confirm the contextual button requests one native cycle when eligible. Try both Use and Trigger bindings. Grip opens the radial in the same location. |
+| DW4-MODE | PENDING | Switch from Advanced to Physical and back. Check for stale held state and verify Button and Advanced behavior against the alpha.3 baseline. |
+| DW4-IDENTITY | PENDING | Put identical Glock items in separate slots. Change or delete one during an interaction. Check the other item's count, HUD and state, including after rejoin and switching to flat. |
+
 Use the [per-gun checklist](GUN-CHECKLIST.md) to find each default display, its model and sound references, and its next check.
 
 ## Dual wield — free-hand Grab to cycle (0.14.2-alpha.3 test build)

@@ -1,5 +1,7 @@
 # Handling, hands and control ownership
 
+**Alpha.4 update.** Dual Physical equips each selected gun automatically and gives the hotbar action to Visor. The native cycle shortcut uses the configured contextual Use/Trigger in Physical and Grip in Advanced. Single and dual server physical sessions share the slot-and-item identity check. Their interaction phases and reservation recovery remain separate. The diagrams below describe the alpha.3 baseline.
+
 Working tree for 0.14.2-alpha.3, reviewed 2026-12-08. The diagrams describe runtime paths in this checkout. The migration diagram is a proposal. For individual model nodes, test results and outstanding checks, use the [per-gun matrix](GUN-CHECKLIST.md) and [dated test cases](TESTING-CURRENT.md).
 
 ## What runs today

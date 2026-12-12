@@ -79,6 +79,9 @@ public final class DualClient {
     }
     public static boolean action(ActionButtonVREvent event,boolean ignored){
         if(!active())return false;
+        var mode = CompatSettings.handlingMode();
+        String actionId = event.getActionButton().getId();
+        if (mode.equipsSelectedItem() && (actionId.equals("hotbar_main") || actionId.equals("hotbar_offhand"))) return false;
         if(DualPhysicalClient.action(event))return true;
         var mc=Minecraft.getInstance();
         var input=VisorAPI.client().getInputManager();
@@ -95,7 +98,7 @@ public final class DualClient {
             }
             if(event.isCanceled()||!event.isPressEvent()||!available(hand))return false;
             if(slot!=(hand==HandType.MAIN?main:off))return false;
-            if (kind == 2 && !held[i] && canAssistCycle(hand)) {
+            if (mode.assistsWith(kind, CompatSettings.grab()) && !held[i] && canAssistCycle(hand)) {
                 cycleOther[i] = true;
                 owned[i][kind] = true;
                 event.setCanceled(true);
@@ -135,7 +138,7 @@ public final class DualClient {
     }
     private static boolean canAssistCycle(HandType free) {
         if (CompatSettings.handlingMode() == CompatSettings.HandlingMode.BUTTON) return false;
-        if (FourHolsters.active() && FourHolsters.nearby(free) >= 0) return false;
+        if (CompatSettings.advanced() && FourHolsters.active() && FourHolsters.nearby(free) >= 0) return false;
         HandType holding = free == HandType.MAIN ? HandType.OFFHAND : HandType.MAIN;
         if (!held(holding) || !available(holding) || !otherAvailable(holding)) return false;
         var vanillaOffhand = Minecraft.getInstance().player.getOffhandItem();
@@ -163,7 +166,15 @@ public final class DualClient {
         var mc=Minecraft.getInstance();int a=mc.player.getInventory().selected,b=VisorAPI.client().getVRLocalPlayer().getOffhandSlot();
         if(a!=main||!Profiles.key(stack(HandType.MAIN)).equals(Profiles.key(mainStack))){resetHand(0);main=a;mainStack=stack(HandType.MAIN);}
         if(b!=off||!Profiles.key(stack(HandType.OFFHAND)).equals(Profiles.key(offStack))){resetHand(1);off=b;offStack=stack(HandType.OFFHAND);}
-        for(var hand:HandType.values())if(!assigned(hand)||!available(hand)){int i=index(hand);if(held[i])clearHeldFeedback(boundSlot(hand));held[i]=false;trigger[i]=false;reload[i]=false;jam[i]=false;}
+        for (var hand : HandType.values()) {
+            int i = index(hand);
+            if (!assigned(hand) || !available(hand) || (a == b && hand == HandType.OFFHAND)) {
+                if (held[i]) clearHeldFeedback(boundSlot(hand));
+                held[i] = trigger[i] = reload[i] = jam[i] = false;
+            } else if (CompatSettings.handlingMode().equipsSelectedItem()) {
+                held[i] = true;
+            }
+        }
         DualPhysicalClient.tick();
         DualAds.tick();
         DualNetwork.send(true,main,off,held[0],held[1],trigger[0],trigger[1],reload[0],reload[1],DualAds.aiming(HandType.MAIN),DualAds.aiming(HandType.OFFHAND),jam[0],jam[1],DualPhysicalClient.enabled(),gripInput(HandType.MAIN),gripInput(HandType.OFFHAND),calibration(HandType.MAIN),calibration(HandType.OFFHAND));DualPhysicalClient.sent();cycleOther[0]=cycleOther[1]=false;sent=true;reload[0]=reload[1]=false;

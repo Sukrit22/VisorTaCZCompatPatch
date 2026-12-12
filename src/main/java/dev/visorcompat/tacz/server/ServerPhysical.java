@@ -6,6 +6,7 @@ import com.tacz.guns.api.item.gun.AbstractGunItem;
 import dev.visorcompat.tacz.*;
 import dev.visorcompat.tacz.network.CompatNetwork;
 import dev.visorcompat.tacz.physical.Handling;
+import dev.visorcompat.tacz.physical.ItemHandlingSession;
 import dev.visorcompat.tacz.physical.Chamber;
 import dev.visorcompat.tacz.physical.ActionState;
 import dev.visorcompat.tacz.physical.ActionCycle;
@@ -30,13 +31,13 @@ public final class ServerPhysical {
     private static final String RESERVE="visor_tacz_reserved_magazine";
     private static final String EMPTY_RELOAD="visor_tacz_empty_reload";
     private static final Map<UUID, Session> SESSIONS=new HashMap<>();
-    private static final class Session {
+    private static final class Session extends ItemHandlingSession<ItemStack> {
         HandAnchor anchor,supportAnchor,mainAnchor; boolean mainInput; GunPose previousGun,lastGun;
-        ItemStack stack; int slot; Phase phase=Phase.READY; Phase rackFrom=Phase.READY;
+        Phase phase=Phase.READY; Phase rackFrom=Phase.READY;
         boolean held, pulled, allowReload, jammedAtRack, shot; Vector3f previous; Vector3f start=new Vector3f();
         int ticks, reloadStart, lastControl=-20; Phase sent; int sentPull=-1;
         Session(ServerPlayer p) {
-            stack=p.getMainHandItem();slot=p.getInventory().selected;
+            super(p.getInventory().selected, p.getMainHandItem());
             IGun gun=IGun.getIGunOrNull(stack);
             if(gun!=null && !gun.hasBulletInBarrel(stack) && gun.getCurrentAmmoCount(stack)>0)phase=Phase.NEED_RACK;
         }
@@ -45,10 +46,10 @@ public final class ServerPhysical {
     public static boolean enabled(ServerPlayer p) { return !ServerDual.active(p) && CompatNetwork.physical(p) && ServerPoses.isVr(p) && Profiles.physical(p.getMainHandItem()); }
     public static Phase phase(ServerPlayer p) {if(Profiles.cylinder(p.getMainHandItem()))return ServerCylinder.phase(p);if(Profiles.pump(p.getMainHandItem()))return ServerPump.phase(p);Session s=SESSIONS.get(p.getUUID());return s==null?Phase.READY:s.phase;}
     public static int pull(ServerPlayer p) {if(Profiles.cylinder(p.getMainHandItem()))return ServerCylinder.open(p.getMainHandItem())?16:0;if(Profiles.pump(p.getMainHandItem()))return ServerPump.pull(p);Session s=SESSIONS.get(p.getUUID());return s==null?0:Math.max(0,s.sentPull);}
-    public static HandAnchor anchor(ServerPlayer p){if(Profiles.pump(p.getMainHandItem()))return ServerPump.anchor(p);var s=SESSIONS.get(p.getUUID());return s!=null&&s.stack==p.getMainHandItem()?(s.anchor!=null?s.anchor:s.mainAnchor):null;}
+    public static HandAnchor anchor(ServerPlayer p){if(Profiles.pump(p.getMainHandItem()))return ServerPump.anchor(p);var s=SESSIONS.get(p.getUUID());return s!=null&&s.owns(p.getInventory().selected,p.getMainHandItem())?(s.anchor!=null?s.anchor:s.mainAnchor):null;}
     public static boolean supporting(ServerPlayer p) {
         if(Profiles.pump(p.getMainHandItem()))return ServerPump.supporting(p);
-        Session s=SESSIONS.get(p.getUUID());return s!=null && s.stack==p.getMainHandItem() && s.phase==Phase.SUPPORT;
+        Session s=SESSIONS.get(p.getUUID());return s!=null && s.owns(p.getInventory().selected,p.getMainHandItem()) && s.phase==Phase.SUPPORT;
     }
     private static boolean openBolt(ItemStack stack){return NativeAction.openBolt(stack);}
     private static boolean readyAmmo(ItemStack stack){return NativeAction.ready(stack);}
@@ -56,11 +57,11 @@ public final class ServerPhysical {
         if(!enabled(p)) return true;
         if(Profiles.cylinder(p.getMainHandItem()))return ServerCylinder.canFire(p);
         if(Profiles.pump(p.getMainHandItem()))return ServerPump.canFire(p);
-        Session s=SESSIONS.get(p.getUUID());return s!=null && s.stack==p.getMainHandItem() && Handling.fireable(s.phase)
+        Session s=SESSIONS.get(p.getUUID());return s!=null && s.owns(p.getInventory().selected,p.getMainHandItem()) && Handling.fireable(s.phase)
             && s.anchor==null && !(Profiles.bolt(s.stack) && dev.visorcompat.tacz.physical.BoltState.blocked(s.stack))
             && !ManualCycle.spent(s.stack) && !ActionState.locked(s.stack) && !GunDurabilityCompat.jammed(s.stack) && readyAmmo(s.stack);
     }
-    public static void shot(ServerPlayer p){var s=SESSIONS.get(p.getUUID());if(s!=null&&s.stack==p.getMainHandItem()){s.shot=true;if(ManualCycle.enabled(s.stack))s.stack.getOrCreateTag().putBoolean(ManualCycle.SPENT,true);}}
+    public static void shot(ServerPlayer p){var s=SESSIONS.get(p.getUUID());if(s!=null&&s.owns(p.getInventory().selected,p.getMainHandItem())){s.shot=true;if(ManualCycle.enabled(s.stack))s.stack.getOrCreateTag().putBoolean(ManualCycle.SPENT,true);}}
     public static boolean allowsReload(ServerPlayer p) {
         if(enabled(p)&&Profiles.cylinder(p.getMainHandItem()))return ServerCylinder.allowsReload(p);
         Session s=SESSIONS.get(p.getUUID());return !enabled(p) || (s!=null && s.allowReload);
@@ -116,7 +117,7 @@ public final class ServerPhysical {
         TacticalServer.tick(p);
         ServerPump.cleanup(p);ServerCylinder.cleanup(p);
         Session s=SESSIONS.get(p.getUUID());
-        if(s!=null && (!enabled(p) || !p.isAlive() || p.isSpectator() || s.stack!=p.getMainHandItem() || s.slot!=p.getInventory().selected)) {
+        if(s!=null && (!enabled(p) || !p.isAlive() || p.isSpectator() || !s.owns(p.getInventory().selected, p.getMainHandItem()))) {
             clear(p);s=null;
         }
         if(!enabled(p) || !p.isAlive() || p.isSpectator()) { restore(p.getMainHandItem());return; }
@@ -227,7 +228,7 @@ public final class ServerPhysical {
         if(!held) { if(current!=null) release(p,current,sample(p));return; }
         if(!enabled(p) || !p.getOffhandItem().isEmpty()) return;
         Session s=SESSIONS.get(p.getUUID());Sample pose=sample(p);
-        if(s==null || s.stack!=p.getMainHandItem() || s.held || pose==null) return;
+        if(s==null || !s.owns(p.getInventory().selected,p.getMainHandItem()) || s.held || pose==null) return;
         if(s.phase==Phase.SUPPORT && Profiles.get(s.stack).supportDistance()==0)s.phase=readyAmmo(s.stack)?Phase.READY:Phase.NEED_RACK;
         s.held=true;s.start.set(pose.local());
         WeaponProfile profile=Profiles.get(s.stack);
@@ -256,8 +257,8 @@ public final class ServerPhysical {
     }
     public static void magazineUse(ServerPlayer p){
         var s=SESSIONS.get(p.getUUID());
-        if(!enabled(p)||!p.isAlive()||p.isSpectator()||!p.getOffhandItem().isEmpty()||s==null||s.stack!=p.getMainHandItem()
-            ||s.slot!=p.getInventory().selected||!s.held||sample(p)==null||!dev.visorcompat.tacz.physical.CzMagazine.applies(s.stack)
+        if(!enabled(p)||!p.isAlive()||p.isSpectator()||!p.getOffhandItem().isEmpty()||s==null||!s.owns(p.getInventory().selected,p.getMainHandItem())
+            ||!s.held||sample(p)==null||!dev.visorcompat.tacz.physical.CzMagazine.applies(s.stack)
             ||!dev.visorcompat.tacz.physical.CzMagazine.heldPhase(s.phase)||s.ticks-s.lastControl<3)return;
         s.lastControl=s.ticks;
         s.stack.getOrCreateTag().putBoolean(dev.visorcompat.tacz.physical.CzMagazine.FLIPPED,!dev.visorcompat.tacz.physical.CzMagazine.flipped(s.stack));
@@ -371,7 +372,7 @@ public final class ServerPhysical {
         gun.setBulletInBarrel(s.stack,false);
     }
     public static boolean authorizeTacticalInsertion(ServerPlayer p){
-        var s=SESSIONS.get(p.getUUID());if(s==null||s.stack!=p.getMainHandItem()||!TacticalServer.enabled(p))return false;
+        var s=SESSIONS.get(p.getUUID());if(s==null||!s.owns(p.getInventory().selected,p.getMainHandItem())||!TacticalServer.enabled(p))return false;
         s.allowReload=true;
         try{return !net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new com.tacz.guns.api.event.common.GunReloadEvent(p,s.stack,net.minecraftforge.fml.LogicalSide.SERVER))&&p.getMainHandItem()==s.stack;}
         finally{s.allowReload=false;}
@@ -428,7 +429,7 @@ public final class ServerPhysical {
     }
     /** Lock only a deliberately held, fully rearward magazine-pistol slide. No feed/refund. */
     private static boolean lockHeldSlide(ServerPlayer p,Session s){
-        if(s==null||s.stack!=p.getMainHandItem()||!s.held||!s.pulled||!Handling.racking(s.phase))return false;
+        if(s==null||!s.owns(p.getInventory().selected,p.getMainHandItem())||!s.held||!s.pulled||!Handling.racking(s.phase))return false;
         var profile=Profiles.get(s.stack);
         if(profile==null||profile.mechanism()!=WeaponProfile.Mechanism.MAGAZINE||profile.supportDistance()!=0
             ||profile.smg()||GunDurabilityCompat.jammed(s.stack)||ServerPoses.validated(p)==null)return false;
@@ -442,14 +443,14 @@ public final class ServerPhysical {
     public static void pistolRelease(ServerPlayer p){
         if(enabled(p)&&Profiles.cylinder(p.getMainHandItem())){ServerCylinder.armOpen(p);return;}
         var s=SESSIONS.get(p.getUUID());if(enabled(p)&&lockHeldSlide(p,s))return;
-        if(!enabled(p)||s==null||s.stack!=p.getMainHandItem()||Profiles.get(s.stack).supportDistance()!=0||s.held&&s.phase!=Phase.SUPPORT)return;
+        if(!enabled(p)||s==null||!s.owns(p.getInventory().selected,p.getMainHandItem())||Profiles.get(s.stack).supportDistance()!=0||s.held&&s.phase!=Phase.SUPPORT)return;
         boolean support=s.phase==Phase.SUPPORT;if(support)s.phase=Phase.READY;
         releaseAction(p,s);if(support)s.phase=Phase.SUPPORT;
     }
     public static void advancedUse(ServerPlayer p){
         var s=SESSIONS.get(p.getUUID());if(enabled(p)&&lockHeldSlide(p,s))return;
         if(TacticalServer.enabled(p)&&s!=null&&(!ActionState.locked(s.stack)||!dev.visorcompat.tacz.physical.TacticalState.out(s.stack)&&IGun.getIGunOrNull(s.stack).getCurrentAmmoCount(s.stack)==0)){TacticalServer.eject(p);return;}
-        if(!enabled(p)||s==null||s.stack!=p.getMainHandItem()||s.anchor!=null||s.held&&s.phase!=Phase.SUPPORT||s.ticks-s.lastControl<6)return;
+        if(!enabled(p)||s==null||!s.owns(p.getInventory().selected,p.getMainHandItem())||s.anchor!=null||s.held&&s.phase!=Phase.SUPPORT||s.ticks-s.lastControl<6)return;
         var profile=Profiles.get(s.stack);if(profile.manualAction())return;
         var gun=IGun.getIGunOrNull(s.stack);
         if(dev.visorcompat.tacz.physical.ActionState.locked(s.stack)&&(gun.getCurrentAmmoCount(s.stack)>0||s.phase==Phase.NO_MAG)){

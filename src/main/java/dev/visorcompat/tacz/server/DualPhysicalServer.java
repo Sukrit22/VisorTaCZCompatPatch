@@ -17,15 +17,15 @@ import java.util.*;
 public final class DualPhysicalServer {
     private static final String RESERVE="visor_tacz_dual_reserved_magazine";
     private static final Map<UUID,Map<Integer,Session>> PLAYERS=new HashMap<>();
-    private static final class Session {
-        final ItemStack stack;final int slot;final String key;final DualPhysicalMagazine magazine;
+    private static final class Session extends ItemHandlingSession<ItemStack> {
+        final String key;final DualPhysicalMagazine magazine;
         Phase phase=Phase.READY,from=Phase.READY;boolean down,gripped,pulled,shot;int pull,cue=-1,ticks;
         final Vector3f start=new Vector3f();Vector3f previous;
-        Session(int slot,ItemStack stack){this.stack=stack;this.slot=slot;key=Profiles.key(stack);magazine=new DualPhysicalMagazine(stack.hasTag()&&stack.getTag().contains(RESERVE)?stack.getTag().getInt(RESERVE):-1);if(magazine.removed())phase=Phase.NO_MAG;else if(!IGun.getIGunOrNull(stack).hasBulletInBarrel(stack))phase=Phase.NEED_RACK;}
+        Session(int slot,ItemStack stack){super(slot, stack);key=Profiles.key(stack);magazine=new DualPhysicalMagazine(stack.hasTag()&&stack.getTag().contains(RESERVE)?stack.getTag().getInt(RESERVE):-1);if(magazine.removed())phase=Phase.NO_MAG;else if(!IGun.getIGunOrNull(stack).hasBulletInBarrel(stack))phase=Phase.NEED_RACK;}
     }
     private record Sample(Vector3f local,boolean pouch){}
     public static boolean supported(ServerPlayer p,ItemStack stack){var gun=IGun.getIGunOrNull(stack);return ServerDual.physicalRequested(p)&&CompatNetwork.physical(p)&&Profiles.physical(stack)&&gun!=null&&DualPhysicalMagazine.supported(gun.getGunId(stack).toString());}
-    private static Session session(ServerPlayer p,int hand){var map=PLAYERS.get(p.getUUID());if(map==null)return null;var s=map.get(ServerDual.slot(p,hand));return s!=null&&s.stack==ServerDual.stack(p,hand)&&s.key.equals(Profiles.key(s.stack))?s:null;}
+    private static Session session(ServerPlayer p,int hand){var map=PLAYERS.get(p.getUUID());if(map==null)return null;var s=map.get(ServerDual.slot(p,hand));return s!=null&&s.owns(ServerDual.slot(p,hand), ServerDual.stack(p,hand))&&s.key.equals(Profiles.key(s.stack))?s:null;}
     public static boolean canFire(ServerPlayer p,int hand){var stack=ServerDual.stack(p,hand);if(!supported(p,stack))return true;var s=session(p,hand);var gun=IGun.getIGunOrNull(stack);return s!=null&&DualPhysicalMagazine.canFire(s.gripped,ActionState.locked(stack),GunDurabilityCompat.jammed(stack),new Chamber(gun.getCurrentAmmoCount(stack),gun.hasBulletInBarrel(stack)));}
     private static boolean free(ServerPlayer p,int hand){var other=ServerDual.stack(p,1-hand);return DualPhysicalMagazine.free(ServerDual.held(p,hand),ServerDual.held(p,1-hand),(p.getInventory().offhand.get(0).isEmpty()||Profiles.get(p.getInventory().offhand.get(0))!=null)&&(other.isEmpty()||Profiles.get(other)!=null));}
     private static Sample sample(ServerPlayer p,int hand){
@@ -50,7 +50,7 @@ public final class DualPhysicalServer {
         if(!ServerDual.physicalRequested(p)||!CompatNetwork.physical(p)){clear(p);return;}
         var map=PLAYERS.computeIfAbsent(p.getUUID(),id->new HashMap<>());
         for(var it=map.values().iterator();it.hasNext();){var s=it.next();if(p.getInventory().getItem(s.slot)!=s.stack||!s.key.equals(Profiles.key(s.stack))){restore(s);it.remove();}}
-        for(var s:map.values()){boolean held=false;for(int h=0;h<2;h++)held|=ServerDual.slot(p,h)==s.slot&&ServerDual.stack(p,h)==s.stack&&ServerDual.held(p,h);if(!held){cancel(s);s.down=true;s.previous=null;}}
+        for(var s:map.values()){boolean held=false;for(int h=0;h<2;h++)held|=s.owns(ServerDual.slot(p,h), ServerDual.stack(p,h))&&ServerDual.held(p,h);if(!held){cancel(s);s.down=true;s.previous=null;}}
         for(int hand=0;hand<2;hand++){
             var stack=ServerDual.stack(p,hand);if(!supported(p,stack))continue;
             int slot=ServerDual.slot(p,hand);var s=map.get(slot);if(s==null){ServerDual.operator(p,hand).beginPhysicalHandling();s=new Session(slot,stack);map.put(slot,s);}var gun=IGun.getIGunOrNull(stack);

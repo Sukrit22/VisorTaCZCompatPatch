@@ -41,10 +41,23 @@ public final class CompatSettings {
     private static final ForgeConfigSpec.BooleanValue ADVANCED,TOSS;
     private static final ForgeConfigSpec.IntValue INSPECT_WINDOW;
     private static final ForgeConfigSpec.IntValue CATCH_WINDOW;
-    public enum HandlingMode { BUTTON, PHYSICAL, ADVANCED }
+    public enum HandlingMode {
+        BUTTON, PHYSICAL, ADVANCED;
+
+        public boolean equipsSelectedItem() { return this == PHYSICAL; }
+
+        public boolean assistsWith(int action, Grab contextualGrab) {
+            return switch (this) {
+                case BUTTON -> false;
+                case PHYSICAL -> action == (contextualGrab == Grab.USE ? 1 : 0);
+                case ADVANCED -> action == 2;
+            };
+        }
+    }
     public static HandlingMode handlingMode(){return !SPEC.isLoaded()?HandlingMode.BUTTON:ADVANCED.get()?HandlingMode.ADVANCED:PHYSICAL.get()?HandlingMode.PHYSICAL:HandlingMode.BUTTON;}
     public static void cycleHandling(){var modes=HandlingMode.values();setHandlingMode(modes[(handlingMode().ordinal()+1)%modes.length]);}
     public static void setHandlingMode(HandlingMode mode){
+        DualClient.reset();
         AdvancedClient.sessionReset();PhysicalClient.reset();ClientControls.clearInput();
         ADVANCED.set(mode==HandlingMode.ADVANCED);PHYSICAL.set(mode!=HandlingMode.BUTTON);SPEC.save();forceSync();
     }
