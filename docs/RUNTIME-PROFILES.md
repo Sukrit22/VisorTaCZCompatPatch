@@ -1,10 +1,20 @@
 # Runtime TOML gun profiles
 
-Alpha.9 source uses TOML as the only gun-definition catalog. There is no Legacy backend or menu switch. The bundled catalog contains all 54 base guns: 20 physical profiles and 34 button-only profiles. Button / Physical / Advanced remains a separate handling preference. Existing calibration JSON remains an additive user overlay; its values are not reset.
+The 0.14.2-alpha.6 catalog contains 70 base displays. Single uses 39 physical profiles and 31 Button-only profiles. User calibration JSON remains a separate overlay. The handling preference controls which input actions are available.
 
-The server independently loads profiles and checks the client's file digest. Different or invalid files pause VR compatibility with a diagnostic, rather than silently selecting different mechanisms. Flat observers need matching files for custom remote rendering; otherwise they see native rendering. Restart both sides after editing profiles. Network protocol is 25; client and server need the same addon release.
+Use matching addon builds and TOML files on client and server. Invalid profiles or a digest mismatch can pause compatibility. Flat observers need matching profiles for custom remote rendering. Restart both sides after changes.
 
-TOML makes parts, geometry, sounds and cosmetic motion editable without compiling. Validation and keeping server/client files identical are the main costs. Java still implements the tested state machines and ammo operations: arbitrary new mechanisms require code. Legacy offered a comparison baseline but duplicated defaults and allowed stack-replacement races; it is removed.
+## Dual capability in schema 1
+
+The optional string `dual_handling` belongs directly in each `[[guns]]` record before the geometry subtable. Both sides read the same value.
+
+| Value | Compatible variant | Bundled behavior |
+| --- | --- | --- |
+| `button` | Any | Ordinary per-hand Button handling on 68 displays |
+| `physical_magazine` | `MAGAZINE` | Glock 17 in Physical |
+| `cycle_assist` | `BOLT` | M700 shortcut in Physical and Advanced |
+
+Unknown values, invalid types and incompatible variants fail validation. Older overrides with the same ID and variant inherit the bundled route when the field is missing. Other records without the field use Button, except existing BOLT profiles retain their shortcut. Alternate displays resolved through the generic fallback use Button. Explicit `button` disables a special route. A profile opt-in selects existing code. Model fit, sound and Advanced interaction need separate verification.
 
 ## Author without recompiling
 

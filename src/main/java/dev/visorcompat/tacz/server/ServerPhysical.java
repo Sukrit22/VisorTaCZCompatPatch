@@ -144,11 +144,11 @@ public final class ServerPhysical {
         }
         if(TacticalServer.enabled(p)&&!s.held&&!Handling.racking(s.phase))s.phase=dev.visorcompat.tacz.physical.TacticalState.out(s.stack)?Phase.NO_MAG:readyAmmo(s.stack)?Phase.READY:Phase.NEED_RACK;
         Sample pose=sample(p);
-        if(pose==null || !p.getOffhandItem().isEmpty()){if(s.held)release(p,s,null);s.anchor=null;s.mainAnchor=null;if(s.phase==Phase.SUPPORT)s.phase=Phase.READY;}
+        if(pose==null || !HandAccess.single(p)){if(s.held)release(p,s,null);s.anchor=null;s.mainAnchor=null;if(s.phase==Phase.SUPPORT)s.phase=Phase.READY;}
         if(pose!=null && !s.held && !TacticalServer.busy(p) && Profiles.get(s.stack).supportDistance()==0
             && (s.phase==Phase.READY||s.phase==Phase.NEED_RACK||s.phase==Phase.SUPPORT)){
             var center=Handling.support(Profiles.get(s.stack),CompatNetwork.calibration(p));
-            boolean touch=p.getOffhandItem().isEmpty()&&(s.phase==Phase.SUPPORT?Handling.supportRetained(pose.local(),center,CompatNetwork.calibration(p)):Handling.inside(pose.local(),center,CompatNetwork.calibration(p),ZoneSizes.Zone.SUPPORT));
+            boolean touch=HandAccess.single(p)&&(s.phase==Phase.SUPPORT?Handling.supportRetained(pose.local(),center,CompatNetwork.calibration(p)):Handling.inside(pose.local(),center,CompatNetwork.calibration(p),ZoneSizes.Zone.SUPPORT));
             s.phase=touch?Phase.SUPPORT:readyAmmo(s.stack)?Phase.READY:Phase.NEED_RACK;
         }
         if(pose!=null && s.held) {
@@ -161,8 +161,8 @@ public final class ServerPhysical {
             }
         }
         if(pose!=null && !s.held && Profiles.get(s.stack).smg() && ActionState.locked(s.stack)
-            && s.previous!=null && p.getOffhandItem().isEmpty() && ActionCycle.releaseSweep(s.previous,pose.local(),Handling.release(Profiles.get(s.stack),CompatNetwork.calibration(p)),CompatNetwork.calibration(p).zones().release()))releaseAction(p,s);
-        if(pose!=null && !s.held && p.getOffhandItem().isEmpty() && Profiles.bolt(s.stack) && BoltState.open(s.stack)
+            && s.previous!=null && HandAccess.single(p) && ActionCycle.releaseSweep(s.previous,pose.local(),Handling.release(Profiles.get(s.stack),CompatNetwork.calibration(p)),CompatNetwork.calibration(p).zones().release()))releaseAction(p,s);
+        if(pose!=null && !s.held && HandAccess.single(p) && Profiles.bolt(s.stack) && BoltState.open(s.stack)
             && s.previous!=null && (s.phase==Phase.READY||s.phase==Phase.NEED_RACK||s.phase==Phase.NO_MAG)
             && ActionCycle.boltForwardSweep(s.previous,pose.local(),Handling.rack(Profiles.get(s.stack),CompatNetwork.calibration(p)),CompatNetwork.calibration(p).zones().rack())){
             var gun=IGun.getIGunOrNull(s.stack);
@@ -175,7 +175,7 @@ public final class ServerPhysical {
             if(!ActionCycle.boltSlap(s.previous,pose.local(),Handling.rack(Profiles.get(s.stack),CompatNetwork.calibration(p)),CompatNetwork.calibration(p).zones().rack()))HandlingFeedback.emit(p,5,ServerPoses.validated(p));
             p.inventoryMenu.broadcastChanges();
         }
-        if(pose!=null && !s.held && p.getOffhandItem().isEmpty() && Profiles.bolt(s.stack) && !BoltState.open(s.stack) && ActionState.lifted(s.stack)
+        if(pose!=null && !s.held && HandAccess.single(p) && Profiles.bolt(s.stack) && !BoltState.open(s.stack) && ActionState.lifted(s.stack)
             && s.previous!=null && (s.phase==Phase.READY||s.phase==Phase.NEED_RACK||s.phase==Phase.NO_MAG)
             && ActionCycle.boltSlap(s.previous,pose.local(),Handling.rack(Profiles.get(s.stack),CompatNetwork.calibration(p)),CompatNetwork.calibration(p).zones().rack())){
             ActionState.lifted(s.stack,false);HandlingFeedback.emit(p,5,ServerPoses.validated(p));p.inventoryMenu.broadcastChanges();
@@ -214,7 +214,7 @@ public final class ServerPhysical {
         }
         if(current!=null && current.anchor!=null && !current.mainInput){if(!held){release(p,current,null);current.anchor=null;}return;}
         if(!held) { if(current!=null) release(p,current,sample(p));return; }
-        if(!enabled(p) || !p.getOffhandItem().isEmpty()) return;
+        if(!enabled(p) || !HandAccess.single(p)) return;
         Session s=SESSIONS.get(p.getUUID());Sample pose=sample(p);
         if(s==null || !s.owns(p.getInventory().selected,p.getMainHandItem()) || s.held || pose==null) return;
         if(s.phase==Phase.SUPPORT && Profiles.get(s.stack).supportDistance()==0)s.phase=readyAmmo(s.stack)?Phase.READY:Phase.NEED_RACK;
@@ -243,7 +243,7 @@ public final class ServerPhysical {
     }
     public static void magazineUse(ServerPlayer p){
         var s=SESSIONS.get(p.getUUID());
-        if(!enabled(p)||!p.isAlive()||p.isSpectator()||!p.getOffhandItem().isEmpty()||s==null||!s.owns(p.getInventory().selected,p.getMainHandItem())
+        if(!enabled(p)||!p.isAlive()||p.isSpectator()||!HandAccess.single(p)||s==null||!s.owns(p.getInventory().selected,p.getMainHandItem())
             ||!s.held||sample(p)==null||!dev.visorcompat.tacz.physical.CzMagazine.applies(s.stack)
             ||!dev.visorcompat.tacz.physical.CzMagazine.heldPhase(s.phase)||s.ticks-s.lastControl<3)return;
         s.lastControl=s.ticks;
@@ -252,7 +252,7 @@ public final class ServerPhysical {
     }
     private static void release(ServerPlayer p, Session s, Sample pose) {
         if(!s.held) return;
-        if(!p.isAlive() || p.isSpectator() || !p.getOffhandItem().isEmpty())pose=null;
+        if(!p.isAlive() || p.isSpectator() || !HandAccess.single(p))pose=null;
         s.held=false;
         boolean flipped=dev.visorcompat.tacz.physical.CzMagazine.flipped(s.stack);
         if(s.stack.hasTag())s.stack.getTag().remove(dev.visorcompat.tacz.physical.CzMagazine.FLIPPED);
@@ -385,7 +385,7 @@ public final class ServerPhysical {
     public static boolean transferable(WeaponProfile profile){return profile!=null&&(profile.bolt()||profile.pump()||profile.mechanism()==WeaponProfile.Mechanism.MAGAZINE&&profile.supportDistance()>0);}
     public static void transfer(ServerPlayer p){
         if(Profiles.pump(p.getMainHandItem())){ServerPump.transfer(p);return;}
-        var s=SESSIONS.get(p.getUUID());if(!enabled(p)||s==null||!transferable(Profiles.get(s.stack))||!p.getOffhandItem().isEmpty())return;
+        var s=SESSIONS.get(p.getUUID());if(!enabled(p)||s==null||!transferable(Profiles.get(s.stack))||!HandAccess.single(p))return;
         var gun=ServerPoses.validated(p);if(gun==null)return;
         if(s.anchor!=null){
             var pose=((VRServerPlayer)VisorAPI.getVRPlayer(p)).getPoseData();

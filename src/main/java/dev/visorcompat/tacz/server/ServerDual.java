@@ -35,6 +35,13 @@ public final class ServerDual {
  public static boolean grip(ServerPlayer p,int hand){var s=STATES.get(p.getUUID());return s!=null&&(hand==0?s.input.mainGrip():s.input.offGrip())==1;}
  public static boolean gripCanceled(ServerPlayer p,int hand){var s=STATES.get(p.getUUID());return s!=null&&(hand==0?s.input.mainGrip():s.input.offGrip())>1;}
  public static boolean physicalRequested(ServerPlayer p){var s=STATES.get(p.getUUID());return s!=null&&s.input.physical();}
+ static boolean otherAvailable(ServerPlayer p,int hand){
+  var s=STATES.get(p.getUUID());
+  if(s==null || !(VisorAPI.getVRPlayer(p) instanceof VRServerPlayer vr))return false;
+  // A slot may have changed between the last input packet and this tick.
+  if(slotStack(p,s.slots[1-hand])!=s.stacks[1-hand])return false;
+  return HandAccess.dual(p,s.slots[0],s.slots[1],vr.getOffhandSlot(),hand==1,held(p,hand),held(p,1-hand));
+ }
  public static Calibration calibration(ServerPlayer p,int hand){var s=STATES.get(p.getUUID());return s==null?Calibration.ZERO:hand==0?s.input.mainCalibration():s.input.offCalibration();}
  public static DualGunOperator operator(ServerPlayer p,int hand){var s=STATES.get(p.getUUID());return s==null?null:s.operators[hand];}
  private static GunPose firingPose(ServerPlayer p,int hand){return DualPhysicalServer.canFire(p,hand)?validated(p,hand):null;}
@@ -72,12 +79,9 @@ public final class ServerDual {
    s.triggers[h].input(held,down&&!jam);
    if(jam)continue;
    int assistingGrip = h == 0 ? m.offGrip() : m.mainGrip();
-   if (assistingGrip == DualNetwork.CYCLE_OTHER_HAND && !(h == 0 ? m.offHeld() : m.mainHeld())) {
+   if (assistingGrip == DualNetwork.CYCLE_OTHER_HAND && otherAvailable(p,h)) {
     var item = s.stacks[h];
-    var other = s.stacks[1-h];
-    var vanillaOffhand = p.getOffhandItem();
-    if (Profiles.bolt(item) && (other.isEmpty() || Profiles.get(other) != null)
-        && (vanillaOffhand.isEmpty() || Profiles.get(vanillaOffhand) != null)
+    if (DualHandling.of(Profiles.get(item)) == DualHandling.CYCLE_ASSIST
         && validated(p,h) != null && !s.operators[h].getSynIsBolting()
         && !s.operators[h].getSynReloadState().getStateType().isReloading()
         && !dev.visorcompat.tacz.compat.GunDurabilityCompat.jammed(item)) {
@@ -96,7 +100,7 @@ public final class ServerDual {
   var s=STATES.get(p.getUUID());if(s==null||s.operators[hand]==null||Profiles.get(s.stacks[hand])==null||!ServerPoses.isVr(p)||!p.isAlive()||p.isSpectator()||System.nanoTime()-s.received>500_000_000L
    ||!(hand==0?s.input.mainHeld():s.input.offHeld())||(hand==0&&p.getInventory().selected!=s.slots[0])||p.getInventory().getItem(s.slots[hand])!=s.stacks[hand])return null;
   if(!(VisorAPI.getVRPlayer(p) instanceof VRServerPlayer vr)||(hand==1&&vr.getOffhandSlot()!=s.slots[1])||!vr.hasPoseData()||!(vr instanceof FreshPose f)||f.visorTacz$lastPoseNanos()==0||System.nanoTime()-f.visorTacz$lastPoseNanos()>500_000_000L)return null;
-  var other=s.stacks[1-hand];boolean free=!(hand==0?s.input.offHeld():s.input.mainHeld())&&(other.isEmpty()||Profiles.get(other)!=null);
+  boolean free=otherAvailable(p,hand);
   var pose=DualPose.resolve(vr.getPoseData(),Profiles.get(s.stacks[hand]),hand==0?s.input.mainCalibration():s.input.offCalibration(),hand==1,free);if(pose==null)return null;
   if(ServerRecoil.isEnabled(p))pose=s.recoil[hand].apply(pose,p.level().getGameTime());
   var head=vr.getPoseData().getHmd().getPositionVec3();var grip=new Vec3(pose.hand());var muzzle=new Vec3(pose.muzzle());

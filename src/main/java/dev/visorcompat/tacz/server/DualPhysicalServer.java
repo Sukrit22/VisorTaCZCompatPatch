@@ -13,12 +13,13 @@ import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.server.player.VRServerPlayer;
 import java.util.*;
 
-/** Per-slot, exact-stack Physical Glock sessions. Stowing preserves the gun's state. */
+/** Per-slot, exact-stack Physical sessions selected by profile. Stowing preserves the gun's state. */
 public final class DualPhysicalServer {
     private static final Map<UUID,Map<Integer,Session>> PLAYERS=new HashMap<>();
     private static final class Session extends PhysicalItemSession<ItemStack> {
         final String key;
         boolean down;
+        HandOwnership.Claim claim;
         int pull,cue=-1;
 
         Session(int slot,ItemStack stack) {
@@ -28,7 +29,10 @@ public final class DualPhysicalServer {
         }
     }
     private record Sample(Vector3f local,boolean pouch){}
-    public static boolean supported(ServerPlayer p,ItemStack stack){var gun=IGun.getIGunOrNull(stack);return ServerDual.physicalRequested(p)&&CompatNetwork.physical(p)&&Profiles.physical(stack)&&gun!=null&&DualPhysicalMagazine.supported(gun.getGunId(stack).toString());}
+    public static boolean supported(ServerPlayer p,ItemStack stack){
+        return ServerDual.physicalRequested(p) && CompatNetwork.physical(p)
+            && DualHandling.of(Profiles.get(stack))==DualHandling.PHYSICAL_MAGAZINE;
+    }
     private static boolean current(ServerPlayer p,Session s){
         return s.owns(s.slot,p.getInventory().getItem(s.slot)) && !s.stack.isEmpty() && s.key.equals(Profiles.key(s.stack));
     }
@@ -39,9 +43,8 @@ public final class DualPhysicalServer {
         return s!=null && s.stack==ServerDual.stack(p,hand) && current(p,s) ? s : null;
     }
     public static boolean canFire(ServerPlayer p,int hand){var stack=ServerDual.stack(p,hand);if(!supported(p,stack))return true;var s=session(p,hand);var gun=IGun.getIGunOrNull(stack);return s!=null&&DualPhysicalMagazine.canFire(s.held,ActionState.locked(stack),GunDurabilityCompat.jammed(stack),new Chamber(gun.getCurrentAmmoCount(stack),gun.hasBulletInBarrel(stack)));}
-    private static boolean free(ServerPlayer p,int hand){var other=ServerDual.stack(p,1-hand);return DualPhysicalMagazine.free(ServerDual.held(p,hand),ServerDual.held(p,1-hand),(p.getInventory().offhand.get(0).isEmpty()||Profiles.get(p.getInventory().offhand.get(0))!=null)&&(other.isEmpty()||Profiles.get(other)!=null));}
     private static Sample sample(ServerPlayer p,int hand){
-        if(!free(p,hand)||!(VisorAPI.getVRPlayer(p) instanceof VRServerPlayer vr))return null;
+        if(!ServerDual.otherAvailable(p,hand)||!(VisorAPI.getVRPlayer(p) instanceof VRServerPlayer vr))return null;
         var gun=ServerDual.validated(p,hand);if(gun==null)return null;
         var pose=vr.getPoseData();var at=new Vector3f(hand==0?pose.getOffhand().getPosition():pose.getMainHand().getPosition());
         if(!PoseMath.finite(at)||at.distance(pose.getHmd().getPosition())>1.6f*gun.worldScale()||ServerPoses.blocked(p,pose.getHmd().getPositionVec3(),new net.minecraft.world.phys.Vec3(at)))return null;
@@ -51,7 +54,7 @@ public final class DualPhysicalServer {
     private static Vector3f point(int hand,Vector3f point){/* TaCZ geometry stays authored in both hands. */return point;}
     private static Handling.Target target(ServerPlayer p,int hand,Session s,Sample pose){
         var c=ServerDual.calibration(p,hand);var profile=Profiles.get(s.stack);
-        // Dedicated Glock milestone has no support/selector ownership transitions.
+        // The dual magazine route has no support/selector ownership transitions.
         if(s.phase==Phase.NO_MAG&&pose.pouch())return Handling.Target.POUCH;
         if(s.phase!=Phase.READY&&s.phase!=Phase.NEED_RACK&&s.phase!=Phase.NO_MAG)return Handling.Target.NONE;
         if(ActionState.locked(s.stack)&&Handling.inside(pose.local(),point(hand,Handling.release(profile,c)),c,ZoneSizes.Zone.RELEASE))return Handling.Target.RELEASE;
@@ -74,11 +77,14 @@ public final class DualPhysicalServer {
             var gun=IGun.getIGunOrNull(stack);
             if(s.shot){if(!s.removed()&&!gun.hasBulletInBarrel(stack)&&gun.getCurrentAmmoCount(stack)==0){ActionState.locked(stack,true);sync(p,s);}s.shot=false;}
             var pose=sample(p,hand);boolean down=ServerDual.grip(p,1-hand);
-            if(pose==null||ServerDual.gripCanceled(p,1-hand)){cancel(s);s.down=down;send(p,s);continue;}
+            int helperSlot=ServerDual.slot(p,1-hand);
+            boolean changed=s.held && (s.claim==null || !s.claim.matches(hand,slot,helperSlot));
+            if(pose==null||changed||ServerDual.gripCanceled(p,1-hand)){cancel(s);s.down=down;send(p,s);continue;}
             if(down&&!s.down){
                 s.down=true;
                 var target=target(p,hand,s,pose);
                 s.begin(target,pose.local());
+                if(s.held)s.claim=new HandOwnership.Claim(hand,slot,helperSlot);
                 if(target==Handling.Target.RELEASE)releaseSlide(p,hand,s);
             }
             if(s.held){
@@ -89,6 +95,7 @@ public final class DualPhysicalServer {
                 s.down=false;
                 if(s.held){
                     s.held=false;
+                    s.claim=null;
                     if(s.phase==Phase.NEW_MAG){
                         var c=ServerDual.calibration(p,hand);
                         if(Handling.inside(pose.local(),point(hand,Handling.magazine(Profiles.get(stack),c)),c,ZoneSizes.Zone.MAGAZINE)
@@ -121,6 +128,7 @@ public final class DualPhysicalServer {
     public static void shot(ServerPlayer p,int hand){var s=session(p,hand);if(s!=null)s.shot=true;}
     private static void cancel(Session s){
         if(s.held)s.finish(ready(s));
+        s.claim=null;
         s.pull=0;
         s.previous=null;
     }

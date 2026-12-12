@@ -212,6 +212,7 @@ shot_travel = 0.1125
 
 [[guns]]
 id = "tacz:glock_17"
+dual_handling = "physical_magazine"
 display = "tacz:default"
 model = "tacz_resolved_display"
 mechanism = "closed_bolt_magazine"
@@ -481,6 +482,7 @@ shot_travel = 0.1777401
 
 [[guns]]
 id = "tacz:m700"
+dual_handling = "cycle_assist"
 display = "tacz:default"
 model = "tacz_resolved_display"
 mechanism = "lifted_bolt"

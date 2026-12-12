@@ -1,8 +1,8 @@
 # TaCZ per-gun checklist
 
-Working source reviewed 2026-11-27 against the TaCZ 1.2 default pack. All 70 default displays passed the asset audit and have calibration defaults, holster defaults, a hint section and a review entry. The calibration text corrections for six guns are newer than the packaged alpha.3 JAR.
+The TaCZ 1.2 default pack has 70 displays. All passed the asset audit on 2026-11-27. The alpha.6 tests check dual routing on all 70. The bundled assignments remain 68 Button, Glock 17 with Physical and M700 with a shortcut. Automated checks do not establish headset results.
 
-Start with **M700** and **Glock 17** for the alpha.3 dual changes. Next inspect the desktop highlights for SCAR-H, SCAR-L, AK-47, UMP45 and the two DB models in a build containing the text corrections. Then work down the new-profile rows before the remaining baseline checks.
+Start with [alpha.6 ownership checks](TESTING-CURRENT.md) and combine them with pending DW4 and DW5 checks. Next inspect desktop highlights for SCAR-H, SCAR-L, AK-47, UMP45 and both DB models.
 
 Edit the last column in place. Record build, loader, mode, result and the affected hand or display. Carry forward partial results by case ID. A checked box means the pending item in that row has been verified. See the [master test results](TESTING-CURRENT.md) for historical results and the [model audit](generated/PROFILE-AUDIT.md) for asset details.
 

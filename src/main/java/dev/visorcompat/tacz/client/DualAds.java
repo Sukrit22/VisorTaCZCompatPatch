@@ -19,11 +19,7 @@ public final class DualAds {
         if(!DualClient.active()||!DualClient.held(hand))return false;
         var mc=Minecraft.getInstance();if(mc.player==null||mc.screen!=null)return false;
         var vr=VisorAPI.client().getVRLocalPlayer();var other=hand==HandType.MAIN?HandType.OFFHAND:HandType.MAIN;
-        if(!vr.getRawController(other).isTracking()||VisorAPI.client().getGuiManager().getCursorHandler().isHandFocused(other)
-            ||!VisorAPI.client().getDecorationRenderer().getHandState(other).isWorldHand())return false;
-        var otherStack=DualClient.stack(other);
-        if(!(otherStack.isEmpty()||Profiles.get(otherStack)!=null&&!DualClient.held(other)))return false;
-        if(DualClient.held(other)||!DualClient.available(other))return false;
+        if(!DualClient.otherAvailable(hand))return false;
         var stack=DualClient.stack(hand);var profile=Profiles.get(stack);var gun=DualClient.pose(hand,PlayerPoseType.TICK);
         if(profile==null||gun==null)return false;
         var c=CalibrationStore.get(Profiles.key(stack));var support=Handling.support(profile,c);
@@ -38,7 +34,6 @@ public final class DualAds {
         var vr=VisorAPI.client().getVRLocalPlayer();var pose=vr.getPoseData(PlayerPoseType.TICK);
         for(var hand:HandType.values()){
             int i=hand==HandType.MAIN?0:1;boolean desired=false;
-            var other=hand==HandType.MAIN?HandType.OFFHAND:HandType.MAIN;
             var stack=DualClient.stack(hand);var profile=Profiles.get(stack);var gun=DualClient.pose(hand,PlayerPoseType.TICK);
             if(DualClient.held(hand)&&!DualStatus.reloading(hand)&&vr.getRawController(hand).isTracking()&&profile!=null&&gun!=null
                 &&!VisorAPI.client().getGuiManager().getCursorHandler().isHandFocused(hand)

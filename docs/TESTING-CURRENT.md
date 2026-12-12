@@ -1,8 +1,18 @@
 # Master test checklist and user results
 
+## Dual hand ownership and profile selection (0.14.2-alpha.6)
+
+Use matching alpha.6 builds on both sides. Run DW4-RADIAL once on this build. Combine DW5-STATE, DW5-RETURN and DW5-IDENTITY with the checks below. No profile or calibration edits are required.
+
+| ID | Status | Check |
+| --- | --- | --- |
+| DW6-HANDS | PENDING | In dual Physical, compare an empty helper slot, a tool in the helper slot, and a tool in the vanilla offhand. Either tool should prevent assistance. Check both hands and verify Visor still owns the radial. |
+| DW6-SWAP | PENDING | During a Glock interaction change the helper slot, including between two empty slots. Also swap the owner. The previous press must not continue or commit on release. Check the next fresh press and inventory totals. |
+| DW6-ROUTE | PENDING | Compare the bundled Glock, M700 and a dual Button item such as M4A1. Verify the previous mode boundaries. With Advanced and one item stowed, check the other hand can participate again. |
+
 ## Shared Physical item sessions (0.14.2-alpha.5)
 
-Use matching alpha.5 client and server builds. Run DW4-RADIAL once on alpha.5. Its result can cover the pending alpha.4 row below. Record the addon and Visor versions. Keep a baseline count for each item and the inventory.
+Use matching alpha.5 or later client and server builds. Run DW4-RADIAL once on the current build. Its result can cover the pending alpha.4 row below. Record the addon and Visor versions. Keep a baseline count for each item and the inventory.
 
 | ID | Status | Check |
 | --- | --- | --- |

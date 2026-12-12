@@ -8,7 +8,7 @@ import java.nio.file.*;
 import java.util.*;
 /** First executable subset: tested mechanism templates, semantic parts and gun-frame zones. */
 public final class DescriptorProfiles {
-    public record Data(String id,WeaponProfile profile,String magazine,String rack,String bolt,Map<String,Vector3f> zones,PistolProfiles.Data pistol,Visual visual,List<String> manualCycleModes,float boltRatio,Map<String,String> sounds) {}
+    public record Data(String id,WeaponProfile profile,String magazine,String rack,String bolt,Map<String,Vector3f> zones,PistolProfiles.Data pistol,Visual visual,List<String> manualCycleModes,float boltRatio,Map<String,String> sounds,DualHandling dualHandling) {}
     public record Visual(String shotNode,float shotTravel,String cylinder,String hammer,float hammerDegrees,List<String> rounds,List<String> heads,String loader,List<String> hidden,List<ShotPart> shotFollowers,List<String> shotModes) {}
     public record ShotPart(String node,float travel) {}
     private static volatile Map<String,Data> loaded;
@@ -26,19 +26,21 @@ public final class DescriptorProfiles {
             try(var in=DescriptorProfiles.class.getResourceAsStream("/gun-profiles.toml")){
                 if(in==null)throw new IOException("Missing gun-profiles.toml");String text=new String(in.readAllBytes(),StandardCharsets.UTF_8);values.putAll(parse(text));source.append(text);
             }
+            var bundled=Map.copyOf(values);
             Path config=net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get();
             Path dir=config==null?null:config.resolve("visor_tacz/profiles");
             if(dir!=null&&Files.isDirectory(dir))try(var files=Files.list(dir)){
                 for(var path:files.filter(p->p.getFileName().toString().endsWith(".toml")).sorted().toList()){
                     if(Files.size(path)>262144)throw new IOException("Profile exceeds 256 KiB: "+path.getFileName());
-                    String text=Files.readString(path);values.putAll(parse(text));source.append("\n").append(path.getFileName()).append("\n").append(text);
+                    String text=Files.readString(path);values.putAll(parse(text,bundled));source.append("\n").append(path.getFileName()).append("\n").append(text);
                 }
             }
             digest=java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(source.toString().getBytes(StandardCharsets.UTF_8)));
             for(var d:values.values())DETAILS.put(d.profile(),d);loaded=Map.copyOf(values);
         }catch(Exception e){com.mojang.logging.LogUtils.getLogger().error("TaCZ VR descriptor profiles disabled: {}",e.getMessage());loaded=Map.of();digest="invalid";}
     }
-    public static Map<String,Data> parse(String text){
+    public static Map<String,Data> parse(String text){return parse(text,Map.of());}
+    static Map<String,Data> parse(String text,Map<String,Data> bundled){
         Config root=new TomlParser().parse(new StringReader(text));
         if(((Number)root.getOrElse("schema",0)).intValue()!=1)throw new IllegalArgumentException("Expected schema 1");
         List<Config> guns=root.get("guns");if(guns==null||guns.size()>128)throw new IllegalArgumentException("Expected at most 128 guns");
@@ -76,7 +78,10 @@ public final class DescriptorProfiles {
             if(cylinder&&(pistol==null||!pistol.cylinder())||!cylinder&&pistol!=null&&pistol.cylinder())throw new IllegalArgumentException("Cylinder metadata/template mismatch: "+id);
             if(pistol!=null&&(Math.abs(pistol.openDegrees())>180||!pistol.ammo().matches("[a-z0-9_.-]+:[a-z0-9_./-]+")))throw new IllegalArgumentException("Invalid pistol metadata: "+id);
             for(String mode:nodes(g,"manual_cycle_modes"))if(!Set.of("SEMI","BURST","AUTO").contains(mode)||!template.equals("closed_bolt_magazine"))throw new IllegalArgumentException("Unsupported manual cycle mode: "+id);
-            if(result.put(id,new Data(id,profile,mag,rack,bolt.isEmpty()?null:bolt,Map.copyOf(zones),pistol,visual,nodes(g,"manual_cycle_modes"),boltRatio,sounds(g)))!=null)throw new IllegalArgumentException("Duplicate gun: "+id);
+            Object setting=g.get("dual_handling");
+            if(setting!=null && !(setting instanceof String))throw new IllegalArgumentException("Expected dual_handling string for "+id);
+            var route=DualHandling.resolve((String)setting,mechanism,bundled.get(id));
+            if(result.put(id,new Data(id,profile,mag,rack,bolt.isEmpty()?null:bolt,Map.copyOf(zones),pistol,visual,nodes(g,"manual_cycle_modes"),boltRatio,sounds(g),route))!=null)throw new IllegalArgumentException("Duplicate gun: "+id);
         }
         return Map.copyOf(result);
     }

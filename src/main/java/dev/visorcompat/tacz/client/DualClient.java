@@ -49,7 +49,12 @@ public final class DualClient {
         return null;
     }
     public static boolean held(HandType hand){return held[index(hand)];}
-    private static boolean otherAvailable(HandType hand){var other=hand==HandType.MAIN?HandType.OFFHAND:HandType.MAIN;var stack=stack(other);return !held(other)&&(stack.isEmpty()||Profiles.get(stack)!=null)&&available(other);}
+    static boolean otherAvailable(HandType hand){
+        var player=Minecraft.getInstance().player;
+        var other=hand==HandType.MAIN?HandType.OFFHAND:HandType.MAIN;
+        return player!=null && available(other) && HandAccess.dual(player,main,off,
+            VisorAPI.client().getVRLocalPlayer().getOffhandSlot(),hand==HandType.OFFHAND,held(hand),held(other));
+    }
     private static Calibration calibration(HandType hand){
         return CalibrationStore.get(Profiles.key(stack(hand)));
     }
@@ -141,10 +146,8 @@ public final class DualClient {
         if (CompatSettings.advanced() && FourHolsters.active() && FourHolsters.nearby(free) >= 0) return false;
         HandType holding = free == HandType.MAIN ? HandType.OFFHAND : HandType.MAIN;
         if (!held(holding) || !available(holding) || !otherAvailable(holding)) return false;
-        var vanillaOffhand = Minecraft.getInstance().player.getOffhandItem();
-        if (!vanillaOffhand.isEmpty() && Profiles.get(vanillaOffhand) == null) return false;
         var item = stack(holding);
-        if (!Profiles.bolt(item) || heldOwner(boundSlot(holding)) != holding) return false;
+        if (DualHandling.of(Profiles.get(item)) != DualHandling.CYCLE_ASSIST || heldOwner(boundSlot(holding)) != holding) return false;
         var gun = com.tacz.guns.api.item.IGun.getIGunOrNull(item);
         if (gun == null || gun.hasBulletInBarrel(item) || gun.getCurrentAmmoCount(item) <= 0) return false;
         var pose = pose(holding, PlayerPoseType.TICK);

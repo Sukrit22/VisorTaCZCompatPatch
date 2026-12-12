@@ -1,5 +1,7 @@
 # Handling, hands and control ownership
 
+**0.14.2-alpha.6 update.** The [profile catalog](RUNTIME-PROFILES.md) selects dual capabilities. [HandAccess](../src/main/java/dev/visorcompat/tacz/HandAccess.java) checks both the current Visor slot and vanilla offhand on client and server. [HandOwnership](../common/core/src/main/java/dev/visorcompat/tacz/physical/HandOwnership.java) records the owning hand and both slots when a dual Physical interaction starts. Any change cancels that press. A stowed profiled item can leave the helper hand available in dual. Single still requires an empty effective offhand. Tracking, GUI focus and server pose checks remain separate.
+
 **0.14.2-alpha.5 update.** Single and dual Physical now use the same server interaction state and inventory recovery for Glock. Each item has its own session. Dual Physical still equips selected items automatically and leaves Grip to the Visor hotbar. The native cycle shortcut uses contextual Use/Trigger in Physical and Grip in Advanced.
 
 For individual model nodes, test results and outstanding checks, use the [per-gun matrix](GUN-CHECKLIST.md) and [dated test cases](TESTING-CURRENT.md).
@@ -19,12 +21,18 @@ flowchart TD
   P --> SP["ServerPhysical"]
   J --> TS["TacticalServer retains separate inventory rules"]
   D -->|Yes| DC["DualClient: main and offhand slot bindings"]
-  DC --> DP["DualPhysicalClient: Glock in Physical"]
+  DC --> DP["DualPhysicalClient"]
+  TOML["TOML dual_handling"] --> Cap["DualHandling"]
+  Cap --> DP
+  DP --> HA["HandAccess / HandOwnership"]
   DC --> H["FourHolsters when enabled; per-hand hold, input and ADS"]
   DC --> N["DualNetwork.Input: both slots and hand states"]
   N --> SD["ServerDual: validate each hand and its actual stack"]
   SD --> O["DualGunOperator for each assigned gun"]
   SD --> DS["DualPhysicalServer for supported physical sessions"]
+  Cap --> DS
+  DS --> HA
+  SD --> HA
   SP --> IS["PhysicalItemSession per slot and item identity"]
   DS --> IS
   IS --> MR["MagazineReservation reads the item marker"]

@@ -52,7 +52,7 @@ public final class PhysicalClient {
         if(supportAnchor())return false;
         var mc=Minecraft.getInstance();var stack=mc.player.getMainHandItem();var profile=Profiles.get(stack);
         if(profile.supportDistance()!=0)return phase()==Phase.SUPPORT || (phase()==Phase.PUMP_HOLD && pull()<.02f);
-        if(mc.screen!=null || !mc.player.getOffhandItem().isEmpty()
+        if(mc.screen!=null || !HandAccess.single(mc.player)
             || (phase()!=Phase.READY && phase()!=Phase.NEED_RACK && phase()!=Phase.SUPPORT))return false;
         var vr=VisorAPI.client().getVRLocalPlayer();
         if(!vr.getRawController(HandType.OFFHAND).isTracking()
@@ -79,14 +79,14 @@ public final class PhysicalClient {
         String key=p==null?"":Profiles.key(p.getMainHandItem());
         int slot=p==null?-1:p.getInventory().selected;
         if(slot!=lastSlot || !key.equals(lastKey)) { TacticalClient.reset();releaseGrip();state=null;lastSlot=slot;lastKey=key; }
-        if(!active() || !input || !p.getOffhandItem().isEmpty()
+        if(!active() || !input || !HandAccess.single(p)
             || !VisorAPI.client().getVRLocalPlayer().getRawController(HandType.OFFHAND).isTracking()) releaseGrip();
     }
     public static Handling.Target target() {
         if(!AdvancedClient.manipulating())return Handling.Target.NONE;
         var mc=Minecraft.getInstance();
         var interactionHand=AdvancedClient.freeMain()||supportAnchor()?HandType.MAIN:HandType.OFFHAND;
-        if(!active() || mc.screen!=null || !mc.player.getOffhandItem().isEmpty()
+        if(!active() || mc.screen!=null || !HandAccess.single(mc.player)
             || VisorAPI.client().getGuiManager().getCursorHandler().isHandFocused(interactionHand)
             || !VisorAPI.client().getDecorationRenderer().getHandState(interactionHand).isWorldHand())return Handling.Target.NONE;
         var vr=VisorAPI.client().getVRLocalPlayer();
@@ -107,7 +107,7 @@ public final class PhysicalClient {
         return target;
     }
     public static boolean suppressSwing() {
-        return active() && Minecraft.getInstance().player.getOffhandItem().isEmpty()
+        return active() && HandAccess.single(Minecraft.getInstance().player)
             && (held || target()!=Handling.Target.NONE);
     }
     public static boolean action(ActionButtonVREvent event,boolean canInput) {
