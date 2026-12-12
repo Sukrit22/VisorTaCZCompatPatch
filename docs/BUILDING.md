@@ -42,7 +42,7 @@ Select the normal production JAR, not a sources/dev JAR. Do not rename a JAR to 
 
 ## Dependencies and version boundaries
 
-Each project pins its own Minecraft, loader, Visor and TaCZ compile dependencies:
+Each project pins its own Minecraft, loader, Visor and TaCZ compile dependencies. Starting in 0.14.2-alpha.5, Forge 1.20.1 also accepts [Visor 0.6.1](https://modrinth.com/mod/visor/version/HTdecsTg). To check compilation against that version, run `./gradlew.bat -p forge/1.20.1 compileJava -PvisorVersion=HTdecsTg --console=plain` with JDK 17. The default compile dependency is unchanged. Runtime and remote hand alignment still need in-game testing.
 
 | Project | Loader development target | Visor Modrinth version ID | TaCZ Modrinth version ID |
 | --- | --- | --- | --- |

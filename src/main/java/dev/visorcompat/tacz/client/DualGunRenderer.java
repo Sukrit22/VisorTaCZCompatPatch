@@ -63,7 +63,7 @@ public final class DualGunRenderer extends VRHandEffect {
                 }
             }finally{matrices.popPose();}
             if(physical&&DualClient.stack(hand)==stack&&DualClient.held(hand)){
-                var phase=DualPhysicalClient.phase(hand);boolean loaded=phase==dev.visorcompat.tacz.physical.Handling.Phase.OLD_MAG?stack.hasTag()&&stack.getTag().getInt("visor_tacz_dual_reserved_magazine")>0:dev.visorcompat.tacz.physical.PouchAmmo.available(mc.player,stack);
+                var phase=DualPhysicalClient.phase(hand);boolean loaded=phase==dev.visorcompat.tacz.physical.Handling.Phase.OLD_MAG?stack.hasTag()&&stack.getTag().getInt(dev.visorcompat.tacz.physical.MagazineReservation.DUAL.key)>0:dev.visorcompat.tacz.physical.PouchAmmo.available(mc.player,stack);
                 PhysicalModel.detached(matrices,model,profile,gun,pose,type,light,true,phase,c.gunScale(),loaded,hand==HandType.OFFHAND);
             }
             DualEffects.flash(matrices,hand,stack,gun);

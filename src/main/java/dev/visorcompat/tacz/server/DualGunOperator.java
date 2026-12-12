@@ -146,16 +146,12 @@ public final class DualGunOperator implements IGunOperator {
         return result;
     }
     /** Complete a validated physical magazine insertion within this weapon's native scope. */
-    public boolean loadPhysicalMagazine(Runnable restoreRemovedRounds){
-        if(!valid())return false;
+    boolean loadPhysicalMagazine(PhysicalItemSession<ItemStack> session, java.util.function.IntSupplier boundSlot){
+        if(!valid() || session.stack!=weapon || !session.removed())return false;
         return scoped(()->{
             var api=new com.tacz.guns.item.ModernKineticGunScriptAPI();api.setItemStack(weapon);api.setShooter(player);api.setDataHolder(data);
             if(api.getGunIndex()==null||net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new com.tacz.guns.api.event.common.GunReloadEvent(player,weapon,net.minecraftforge.fml.LogicalSide.SERVER)))return false;
-            restoreRemovedRounds.run();
-            int needed=Math.max(0,api.getNeededAmmoAmount());
-            boolean consume=api.isReloadingNeedConsumeAmmo()&&!api.getGunIndex().getGunData().getReloadData().isInfinite();
-            if(needed>0)api.putAmmoInMagazine(consume?api.consumeAmmoFromPlayer(needed):needed);
-            return true;
+            return valid() && PhysicalInventory.insert(session,boundSlot.getAsInt(),slot.get(),api);
         });
     }
     public void beginPhysicalHandling(){

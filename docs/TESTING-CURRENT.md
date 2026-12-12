@@ -1,8 +1,19 @@
 # Master test checklist and user results
 
+## Shared Physical item sessions (0.14.2-alpha.5)
+
+Use matching alpha.5 client and server builds. Run DW4-RADIAL once on alpha.5. Its result can cover the pending alpha.4 row below. Record the addon and Visor versions. Keep a baseline count for each item and the inventory.
+
+| ID | Status | Check |
+| --- | --- | --- |
+| DW5-STATE | PENDING | In Physical, compare one Glock with dual off, then each hand separately with dual on and the other hand available. Interrupt an interaction before and after the count changes. Check that the HUD leaves the active gesture and only the intended slot changes. |
+| DW5-RETURN | PENDING | With a reservation active, switch modes, return to flat and rejoin. Repeat cleanup. Verify the total returns exactly once and the other slot stays unchanged. Include a zero count. |
+| DW5-IDENTITY | PENDING | Combine with DW4-IDENTITY. Move, delete or replace an active item with an identical one. Check the original slot stays as edited, the replacement has no stale HUD and no deleted item reappears after rejoin. |
+| DW5-POSE | PENDING | Compare Forge 1.20.1 Visor 0.6.0 and 0.6.1 with identical calibration. Record the local third-person view and a second client's view separately, including which hand, posture and whether the offset affects a vanilla item. |
+
 ## Dual Physical hotbar ownership (0.14.2-alpha.4)
 
-Use matching alpha.4 client and server builds. Grip means the Visor hotbar action. The contextual button is the Use or Trigger binding chosen in addon settings.
+Use matching alpha.4 or later client and server builds. Grip means the Visor hotbar action. The contextual button is the Use or Trigger binding chosen in addon settings.
 
 | ID | Status | Check |
 | --- | --- | --- |

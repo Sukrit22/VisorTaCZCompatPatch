@@ -6,7 +6,7 @@ import com.tacz.guns.api.item.gun.AbstractGunItem;
 import dev.visorcompat.tacz.*;
 import dev.visorcompat.tacz.network.CompatNetwork;
 import dev.visorcompat.tacz.physical.Handling;
-import dev.visorcompat.tacz.physical.ItemHandlingSession;
+import dev.visorcompat.tacz.physical.MagazineReservation;
 import dev.visorcompat.tacz.physical.Chamber;
 import dev.visorcompat.tacz.physical.ActionState;
 import dev.visorcompat.tacz.physical.ActionCycle;
@@ -28,18 +28,16 @@ import dev.visorcompat.tacz.physical.NativeAction;
 // end TRY_MANUAL_FIX
 
 public final class ServerPhysical {
-    private static final String RESERVE="visor_tacz_reserved_magazine";
     private static final String EMPTY_RELOAD="visor_tacz_empty_reload";
     private static final Map<UUID, Session> SESSIONS=new HashMap<>();
-    private static final class Session extends ItemHandlingSession<ItemStack> {
+    private static final class Session extends PhysicalItemSession<ItemStack> {
         HandAnchor anchor,supportAnchor,mainAnchor; boolean mainInput; GunPose previousGun,lastGun;
-        Phase phase=Phase.READY; Phase rackFrom=Phase.READY;
-        boolean held, pulled, allowReload, jammedAtRack, shot; Vector3f previous; Vector3f start=new Vector3f();
+        boolean allowReload, jammedAtRack;
         int ticks, reloadStart, lastControl=-20; Phase sent; int sentPull=-1;
         Session(ServerPlayer p) {
-            super(p.getInventory().selected, p.getMainHandItem());
+            super(p.getInventory().selected, p.getMainHandItem(), MagazineReservation.SINGLE, PhysicalInventory.INSTANCE);
             IGun gun=IGun.getIGunOrNull(stack);
-            if(gun!=null && !gun.hasBulletInBarrel(stack) && gun.getCurrentAmmoCount(stack)>0)phase=Phase.NEED_RACK;
+            if(phase==Phase.READY && gun!=null && !gun.hasBulletInBarrel(stack) && gun.getCurrentAmmoCount(stack)>0)phase=Phase.NEED_RACK;
         }
     }
     record Sample(Vector3f local, boolean pouch) {}
@@ -68,12 +66,7 @@ public final class ServerPhysical {
     }
     private static void restore(ItemStack stack) {
         if(stack.hasTag())stack.getTag().remove(dev.visorcompat.tacz.physical.CzMagazine.FLIPPED);
-        IGun gun=IGun.getIGunOrNull(stack);
-        if(gun!=null && stack.hasTag() && stack.getTag().contains(RESERVE)) {
-            // Magazine rounds were removed from the gun exactly once; restore exactly once.
-            gun.setCurrentAmmoCount(stack,Math.max(0,stack.getTag().getInt(RESERVE)));
-            stack.getTag().remove(RESERVE);
-        }
+        PhysicalInventory.recover(stack, MagazineReservation.SINGLE);
         finishSavedReload(stack);
     }
     private static void finishSavedReload(ItemStack stack) {
@@ -159,11 +152,8 @@ public final class ServerPhysical {
             s.phase=touch?Phase.SUPPORT:readyAmmo(s.stack)?Phase.READY:Phase.NEED_RACK;
         }
         if(pose!=null && s.held) {
-            if(s.phase==Phase.REMOVING && Handling.magazinePulled(s.start,pose.local())) {
-                IGun gun=IGun.getIGunOrNull(s.stack);
-                s.stack.getOrCreateTag().putInt(RESERVE,gun.getCurrentAmmoCount(s.stack));
-                gun.setCurrentAmmoCount(s.stack,0);
-                s.phase=Phase.OLD_MAG;HandlingFeedback.emit(p,0,ServerPoses.validated(p));
+            if(s.moveMagazine(pose.local())) {
+                HandlingFeedback.emit(p,0,ServerPoses.validated(p));
             } else if(Handling.racking(s.phase) && Profiles.bolt(s.stack)) moveBolt(p,s,pose);
             else if(Handling.racking(s.phase))moveRack(p,s,pose);
             else if(s.phase==Phase.SUPPORT && !Profiles.bolt(s.stack) && !Handling.supportRetained(pose.local(),Handling.support(Profiles.get(s.stack),CompatNetwork.calibration(p)),CompatNetwork.calibration(p))) {
@@ -198,9 +188,7 @@ public final class ServerPhysical {
             if(!operator.getDataHolder().reloadStateType.isReloading() && s.ticks>s.reloadStart+2) finishReload(s);
             else if(s.ticks-s.reloadStart>300) { operator.cancelReload();finishReload(s); }
         }
-        float travel=pose==null?0:Handling.racking(s.phase)?pose.local().z-s.start.z:
-            s.phase==Phase.REMOVING?s.start.y-pose.local().y:0;
-        int pull=Math.min(Profiles.bolt(s.stack)?16:14,Math.max(0,Math.round(travel*200)));
+        int pull=s.progress(pose==null?null:pose.local(),Profiles.bolt(s.stack)?16:14);
         if(s.sent!=s.phase || s.sentPull!=pull || s.anchor!=null || s.ticks%10==0) { send(p,s,s.phase,pull);s.sent=s.phase;s.sentPull=pull; }
     }
     private static void finishReload(Session s) {
@@ -230,29 +218,27 @@ public final class ServerPhysical {
         Session s=SESSIONS.get(p.getUUID());Sample pose=sample(p);
         if(s==null || !s.owns(p.getInventory().selected,p.getMainHandItem()) || s.held || pose==null) return;
         if(s.phase==Phase.SUPPORT && Profiles.get(s.stack).supportDistance()==0)s.phase=readyAmmo(s.stack)?Phase.READY:Phase.NEED_RACK;
-        s.held=true;s.start.set(pose.local());
         WeaponProfile profile=Profiles.get(s.stack);
         var jam=ServerJams.read(s.stack);
         var target=Handling.target(s.phase,pose.local(),pose.pouch(),profile,CompatNetwork.calibration(p),dev.visorcompat.tacz.physical.BoltState.open(s.stack),ActionState.locked(s.stack),ActionState.lifted(s.stack));
         if((s.phase==Phase.READY || s.phase==Phase.NEED_RACK) && jam.kind()==Jam.Kind.STOVEPIPE && jam.remaining()>0
             && Handling.inside(pose.local(),JamProfile.of(profile,CompatNetwork.calibration(p)).port(),CompatNetwork.calibration(p),ZoneSizes.Zone.PORT))target=Handling.Target.CASING;
         if(ServerAdvanced.active(p)&&s.anchor!=null&&Handling.boltGrab(pose.local(),profile,CompatNetwork.calibration(p),BoltState.open(s.stack),ActionState.lifted(s.stack)))target=Handling.Target.RACK;
-        if(s.anchor!=null && target!=Handling.Target.RACK){s.held=false;return;}
+        if(s.anchor!=null && target!=Handling.Target.RACK)return;
+        if(target==Handling.Target.POUCH && jam.kind()==Jam.Kind.DOUBLE_FEED && jam.remaining()>0)return;
+        s.begin(target,pose.local());
         switch(target) {
-            case RELEASE -> {s.held=false;releaseAction(p,s);}
-            case POUCH -> {if(jam.kind()==Jam.Kind.DOUBLE_FEED && jam.remaining()>0)s.held=false;else s.phase=Phase.NEW_MAG;}
-            case CASING -> {s.rackFrom=s.phase;s.phase=Phase.PLUCKING;}
-            case RACK -> {s.rackFrom=s.phase;s.phase=s.rackFrom==Phase.NO_MAG?Phase.RACKING_EMPTY:Phase.RACKING;s.pulled=false;s.jammedAtRack=GunDurabilityCompat.jammed(s.stack);
+            case RELEASE -> releaseAction(p,s);
+            case RACK -> {s.jammedAtRack=GunDurabilityCompat.jammed(s.stack);
                 if(profile.bolt()){
                     if(s.anchor!=null)s.start.set(pose.local()).sub(0,ActionState.lifted(s.stack)?.035f:0,BoltState.open(s.stack)?.08f:0);
                     else s.start.set(Handling.rack(profile,CompatNetwork.calibration(p)));
                 }}
-            case MAGAZINE -> s.phase=Phase.REMOVING;
-            case SUPPORT -> {s.phase=Phase.SUPPORT;
+            case SUPPORT -> {
                 var gun=ServerPoses.validated(p);
                 if(transferable(profile) && gun!=null && VisorAPI.getVRPlayer(p) instanceof VRServerPlayer vr)s.supportAnchor=HandAnchor.capture(gun,vr.getPoseData());
             }
-            default -> s.held=false;
+            default -> {}
         }
     }
     public static void magazineUse(ServerPlayer p){
@@ -276,23 +262,22 @@ public final class ServerPhysical {
             s.phase=Phase.NO_MAG;HandlingFeedback.emit(p,1,ServerPoses.validated(p));p.inventoryMenu.broadcastChanges();return;
         }
         switch(s.phase) {
-            case REMOVING, SUPPORT -> s.phase=Phase.READY;
-            case OLD_MAG -> s.phase=Phase.NO_MAG;
+            case REMOVING, SUPPORT, OLD_MAG -> s.finish(readyAmmo(s.stack));
             case NEW_MAG -> {
                 WeaponProfile profile=Profiles.get(s.stack);
                 if(pose!=null && profile!=null && Handling.inside(pose.local(),Handling.magazine(profile,CompatNetwork.calibration(p)),CompatNetwork.calibration(p),ZoneSizes.Zone.MAGAZINE)) insert(p,s);
-                else s.phase=Phase.NO_MAG;
+                else s.finish(false);
             }
             case PLUCKING -> {
                 if(pose!=null && pose.local().distance(s.start)>=.045f) {
                     ServerJams.pull(p,false,true);ServerJams.finish(p);
                 }
-                s.phase=s.rackFrom;
+                s.finish(false);
             }
             case RACKING, RACKING_EMPTY -> {
                 if(Profiles.bolt(s.stack)){
                     if(pose!=null)moveBolt(p,s,pose);
-                    s.phase=s.rackFrom==Phase.NO_MAG?Phase.NO_MAG:readyAmmo(s.stack) && !dev.visorcompat.tacz.physical.BoltState.blocked(s.stack)?Phase.READY:Phase.NEED_RACK;
+                    s.finish(readyAmmo(s.stack) && !BoltState.blocked(s.stack));
                     break;
                 }
                 if(pose!=null)moveRack(p,s,pose);
@@ -303,9 +288,7 @@ public final class ServerPhysical {
                         if(s.jammedAtRack)ServerJams.finish(p);
                     }else finishRack(p,s);
                 }
-                var gun=IGun.getIGunOrNull(s.stack);
-                s.phase=s.rackFrom==Phase.NO_MAG?Phase.NO_MAG:readyAmmo(s.stack)&&!ActionState.locked(s.stack)?Phase.READY:Phase.NEED_RACK;
-
+                s.finish(readyAmmo(s.stack)&&!ActionState.locked(s.stack));
             }
             default -> {}
         }
@@ -381,22 +364,18 @@ public final class ServerPhysical {
         var api=new com.tacz.guns.item.ModernKineticGunScriptAPI();
         api.setItemStack(s.stack);api.setShooter(p);
         var operator=IGunOperator.fromLivingEntity(p);api.setDataHolder(operator.getDataHolder());
-        if(api.getGunIndex()==null){s.phase=Phase.NO_MAG;return;}
+        if(api.getGunIndex()==null || !s.removed()){s.finish(false);return;}
         boolean canceled;
         s.allowReload=true;
         try { canceled=net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
             new com.tacz.guns.api.event.common.GunReloadEvent(p,s.stack,net.minecraftforge.fml.LogicalSide.SERVER)); }
         finally { s.allowReload=false; }
-        if(canceled || p.getMainHandItem()!=s.stack){s.phase=Phase.NO_MAG;return;}
-        // The physical insertion already completed the reload gesture. Transfer native ammo
-        // immediately, preserving the chamber and the removed magazine's saved rounds.
-        restore(s.stack);
-        int needed=Math.max(0,api.getNeededAmmoAmount());
-        boolean consume=api.isReloadingNeedConsumeAmmo()&&!api.getGunIndex().getGunData().getReloadData().isInfinite();
-        if(needed>0)api.putAmmoInMagazine(consume?api.consumeAmmoFromPlayer(needed):needed);
-        var gun=IGun.getIGunOrNull(s.stack);
-        s.phase=readyAmmo(s.stack)?Phase.READY:Phase.NEED_RACK;
-        s.rackFrom=s.phase;
+        if(canceled || SESSIONS.get(p.getUUID())!=s || !enabled(p)
+            || !PhysicalInventory.insert(s,p.getInventory().selected,p.getMainHandItem(),api)) {
+            s.finish(false);
+            return;
+        }
+        s.inserted(readyAmmo(s.stack));
         HandlingFeedback.emit(p,1,ServerPoses.validated(p));p.inventoryMenu.broadcastChanges();
     }
     private static boolean mayTransfer(ServerPlayer p,Session s){
@@ -465,8 +444,8 @@ public final class ServerPhysical {
             CompatNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),new CompatNetwork.DroppedMagazine(p.getUUID(),p.getInventory().selected,s.stack.copy(),released.worldScale(),c.gunScale(),new Vector3f(released.hand()),new org.joml.Quaternionf(released.rotation()),CompatNetwork.physics(p),gun.getCurrentAmmoCount(s.stack)>0,CompatNetwork.descriptors(p),CompatNetwork.descriptors(p)?DescriptorProfiles.digest():""));
         }
         // Reuse the existing reservation contract; removing the preview does not discard rounds.
-        s.stack.getOrCreateTag().putInt(RESERVE,gun.getCurrentAmmoCount(s.stack));gun.setCurrentAmmoCount(s.stack,0);
-        s.held=false;s.phase=Phase.NO_MAG;s.lastControl=s.ticks;HandlingFeedback.emit(p,0,ServerPoses.validated(p));p.inventoryMenu.broadcastChanges();send(p,s,s.phase,0);
+        if(!s.removeMagazine())return;
+        s.held=false;s.lastControl=s.ticks;HandlingFeedback.emit(p,0,ServerPoses.validated(p));p.inventoryMenu.broadcastChanges();send(p,s,s.phase,0);
     }
     public static void selector(ServerPlayer p) {
         if(Profiles.pump(p.getMainHandItem())){ServerPump.selector(p);return;}

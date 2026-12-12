@@ -10,7 +10,7 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 public final class PouchAmmo {
     public static boolean magazineLoaded(Player player,Handling.Phase phase) {
         var stack=player.getMainHandItem();
-        return phase==Handling.Phase.OLD_MAG ? stack.hasTag() && stack.getTag().getInt("visor_tacz_reserved_magazine")>0 : available(player,stack);
+        return phase==Handling.Phase.OLD_MAG ? stack.hasTag() && stack.getTag().getInt(dev.visorcompat.tacz.physical.MagazineReservation.SINGLE.key)>0 : available(player,stack);
     }
     public static boolean available(Player player,ItemStack stack) {
         var gun=IGun.getIGunOrNull(stack);if(gun==null)return false;
