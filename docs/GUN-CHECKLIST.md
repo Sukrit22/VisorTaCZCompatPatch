@@ -2,7 +2,7 @@
 
 The TaCZ 1.2 default pack has 70 displays. All passed the asset audit on 2026-11-27. The alpha.6 tests check dual routing on all 70. The bundled assignments remain 68 Button, Glock 17 with Physical and M700 with a shortcut. Automated checks do not establish headset results.
 
-Start with [alpha.6 ownership checks](TESTING-CURRENT.md) and combine them with pending DW4 and DW5 checks. Next inspect desktop highlights for SCAR-H, SCAR-L, AK-47, UMP45 and both DB models.
+Use the [six current checks](TESTING-CURRENT.md) for 0.14.2-alpha.6. This matrix is a separate backlog. Only inspect SCAR-H, SCAR-L, AK-47, UMP45 and DB highlights during a desktop review.
 
 Edit the last column in place. Record build, loader, mode, result and the affected hand or display. Carry forward partial results by case ID. A checked box means the pending item in that row has been verified. See the [master test results](TESTING-CURRENT.md) for historical results and the [model audit](generated/PROFILE-AUDIT.md) for asset details.
 
@@ -16,8 +16,8 @@ Use the [input and architecture diagrams](HANDLING-AND-DUAL.md) alongside this m
 
 | Default gun ID | Profile variant | Single | Dual | Action / shot node | Audio | Earlier result or next check | Current result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `tacz:m700` | BOLT | B, P/AH | B + cycle shortcut | `bullet_and_bolt` / `—` | Fallback | Single T11-03 and dual A8-AUDIO passed; A9-ADS remains open. A8-BOLT, A7-HUD passed. DW-CYCLE01–03 pending. | ☐ |
-| `tacz:glock_17` | MAGAZINE | B, P/AH | B + Glock P | `slide` / `slide` | Fallback | DW23 audio and A8-TWO reported scope passed; A8-LIFE and A9-FEEDBACK pending. A6-JAM, A7-LOCK passed. A8-GLOCK partial. DW-STOW01–02 pending. | ☐ |
+| `tacz:m700` | BOLT | B, P/AH | B + cycle shortcut | `bullet_and_bolt` / `—` | Fallback | Single T11-03 and dual A8-AUDIO passed; A9-ADS remains open. A8-BOLT, A7-HUD passed. Use DW6-ROUTE for DW-CYCLE01–03. | ☐ |
+| `tacz:glock_17` | MAGAZINE | B, P/AH | B + Glock P | `slide` / `slide` | Fallback | DW23 audio and A8-TWO reported scope passed. Use DW5-RETURN and DW5-IDENTITY for shared A8-LIFE cases. A9-FEEDBACK remains separate. A6-JAM, A7-LOCK passed. A8-GLOCK partial. DW-STOW01 includes DW-STOW02. | ☐ |
 | `tacz:m4a1` | MAGAZINE | B, P/AH | B | `m4a1_pull` / `m4a1_bolt` | Fallback | A9-ADS pending. 0.9.2 basic handling passed. A8-AIM support passed, ADS re-entry partial. | ☐ |
 | `tacz:m870` | PUMP | B, P/AH | B | `slide2` / `—` | Fallback | S01–03 passed in reported scope. Keep casing-scale check separate. | ☐ |
 | `tacz:aa12` | MAGAZINE | B, P/AH | B | `charge_handle` / `bolt` | 4 mapped | A8-AUDIO passed. Check alpha.2 top-handle preview. | ☐ |
@@ -26,8 +26,8 @@ Use the [input and architecture diagrams](HANDLING-AND-DUAL.md) alongside this m
 | `tacz:m1014` | TUBE_AUTO | B, P/AH | B | `Bolt` / `Bolt` | Fallback | A9-SUPPORT pending. A8-AIM support offset reported. Recheck support placement separately from side-bolt animation. | ☐ |
 | `tacz:spas_12` | SPAS12 | B, P/AH | B | `pump` / `bolt2` | Fallback | Compare shot visuals in both pack modes. Independent side-handle zone is absent. | ☐ |
 | `tacz:hk_mk23` | HK_MK23 | B, P/AH | B | `slide` / `slide` | Fallback | Check that alpha.3 manual-mode shot has no immediate cosmetic ejection. | ☐ |
-| `tacz:scar_h` | MAGAZINE | B, P/AH | B | `bolt` / `bolt` | Fallback | Support loss on shot previously reported. Check each SCAR separately. Verify updated zone labels/colors. | ☐ |
-| `tacz:scar_l` | MAGAZINE | B, P/AH | B | `bolt` / `bolt` | Fallback | Support loss on shot previously reported. Check each SCAR separately. Verify updated zone labels/colors. | ☐ |
+| `tacz:scar_h` | MAGAZINE | B, P/AH | B | `bolt` / `bolt` | Fallback | T09-01 support retention passed. Only updated labels and colors remain here. | ☐ |
+| `tacz:scar_l` | MAGAZINE | B, P/AH | B | `bolt` / `bolt` | Fallback | T09-01 support retention passed. Only updated labels and colors remain here. | ☐ |
 | `tacz:p320` | P320 | B, P/AH | B | `slide` / `slide` | Fallback | Prior grip-fit report. Verify default display before marking calibrated. | ☐ |
 | `tacz:hk_mp5a5` | SMG | B, P/AH | B | `charge_handle` / `bolt` | Fallback | 0.9.2 reported release needed for return movement. Verify current VR interaction. | ☐ |
 

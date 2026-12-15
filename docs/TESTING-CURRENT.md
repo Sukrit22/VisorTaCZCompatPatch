@@ -1,54 +1,46 @@
 # Master test checklist and user results
 
-## Dual hand ownership and profile selection (0.14.2-alpha.6)
+## Start here • 0.14.2-alpha.6 • 2026-12-13
 
-Use matching alpha.6 builds on both sides. Run DW4-RADIAL once on this build. Combine DW5-STATE, DW5-RETURN and DW5-IDENTITY with the checks below. No profile or calibration edits are required.
+**Short session — run the first three rows.** Continue through row 6 if time allows. Record only what you actually observe. All six rows are pending headset confirmation. The older build sections below are a reference, not another queue.
 
-| ID | Status | Check |
+Use the same addon build on both sides. Keep your calibration and profiles. For rows 1–3 prepare two Glock items in distinct slots, two empty hotbar slots and a pickaxe. Add M700 and M4A1 for row 5. Start in **Physical with Independent dual ON** and an empty vanilla offhand. With Four Holsters OFF, assign two different Visor hotbar slots. Select an actual empty slot for the helper hand so the addon stays in dual mode.
+
+**Controls** — In Physical, selection equips the item, Grip opens Visor's radial and the configured Use or Trigger handles context. In Advanced, Grip can claim a nearby mount or context. Button has no M700 assist shortcut. Physical does not leave a selected second gun stowed.
+
+| ID | Status | One run on the current build |
 | --- | --- | --- |
-| DW6-HANDS | PENDING | In dual Physical, compare an empty helper slot, a tool in the helper slot, and a tool in the vanilla offhand. Either tool should prevent assistance. Check both hands and verify Visor still owns the radial. |
-| DW6-SWAP | PENDING | During a Glock interaction change the helper slot, including between two empty slots. Also swap the owner. The previous press must not continue or commit on release. Check the next fresh press and inventory totals. |
-| DW6-ROUTE | PENDING | Compare the bundled Glock, M700 and a dual Button item such as M4A1. Verify the previous mode boundaries. With Advanced and one item stowed, check the other hand can participate again. |
+| DW4-RADIAL | PENDING | Select the two Glock items. Both should appear without Grip. Open each radial, switch one hand to the pickaxe, and check the opposite item and HUD stay put. Try Four Holsters OFF, then ON over a populated mount. |
+| DW6-HANDS | PENDING | Keep one Glock selected. Compare an empty helper slot, a pickaxe in that slot, and a tool only in the vanilla offhand. Only the first permits assistance. Mirror the hands. While here, note whether the free hand gets its cursor back. |
+| DW6-SWAP | PENDING | During an interaction switch the helper between two empty slots, then try changing the owning hand. Releasing the old press must not commit anything. A fresh press should work. Compare both slots and inventory totals. |
+| DW5-STATE | PENDING | Reuse the dual observations above for each hand. Compare with Independent dual OFF. Check the pickaxe once on switching OFF for DW07. Interrupt once before and once after a count change. Check HUD cleanup, the untouched slot and normal Physical routing. Restore dual ON. |
+| DW6-ROUTE | PENDING | Compare Glock Physical, M700 shortcut and M4A1 Button fallback in dual. Switch Physical → Advanced → Button → Physical. Look for stale input or HUD state. In Advanced check that stowing the other item frees its hand. See the mode checks below. |
+| DW5-RETURN | PENDING | For count checks use Survival. Record both item counts and inventory before starting. With a reservation pending, test changing mode, switching to flat and rejoining as separate interruptions. Rejoin twice. Verify exactly one recovery, no change to the other item and no stale input. Include a zero-count case. |
 
-## Shared Physical item sessions (0.14.2-alpha.5)
+**Mode checks during DW6-ROUTE.** For the M700 shortcut, compare both hands and both Physical contextual bindings. Grip must still open the radial. In Advanced, check fresh press versus holding through entry, and that a populated nearby mount takes priority. Check an occupied helper, an ineligible item state and Button mode leave the shortcut inactive. Record any skipped variants as PARTIAL. These observations also cover DW4-ASSIST, DW4-MODE and DW-CYCLE01–03.
 
-Use matching alpha.5 or later client and server builds. Run DW4-RADIAL once on the current build. Its result can cover the pending alpha.4 row below. Record the addon and Visor versions. Keep a baseline count for each item and the inventory.
+### Only with the matching setup
 
-| ID | Status | Check |
+| ID | Status | Extra coverage |
 | --- | --- | --- |
-| DW5-STATE | PENDING | In Physical, compare one Glock with dual off, then each hand separately with dual on and the other hand available. Interrupt an interaction before and after the count changes. Check that the HUD leaves the active gesture and only the intended slot changes. |
-| DW5-RETURN | PENDING | With a reservation active, switch modes, return to flat and rejoin. Repeat cleanup. Verify the total returns exactly once and the other slot stays unchanged. Include a zero count. |
-| DW5-IDENTITY | PENDING | Combine with DW4-IDENTITY. Move, delete or replace an active item with an identical one. Check the original slot stays as edited, the replacement has no stale HUD and no deleted item reappears after rejoin. |
-| DW5-POSE | PENDING | Compare Forge 1.20.1 Visor 0.6.0 and 0.6.1 with identical calibration. Record the local third-person view and a second client's view separately, including which hand, posture and whether the offset affects a vanilla item. |
+| DW5-IDENTITY | PENDING | **Use a spare world for deletion tests.** Use two individually named Glock items with the same profile. Move, replace or delete the active one during interaction. Check inventory, cursor, dropped entities and HUD after switching to flat and rejoining. No item should reappear or inherit old callbacks. Keep the original INV01 conditions separate unless reproduced. |
+| DW-STOW01 | PENDING | **Button or Advanced.** Stow one item and immediately select a tool. No late visual, audio or haptic feedback should reach the tool. The other HUD stays active. Mirror the hands. For DW-STOW02 press Use and immediately release Grip. Check the stowed item stays inactive and the other count is unchanged. |
+| DW5-POSE | PENDING | **Observer session.** Compare Visor third person and a second client's view separately. Check both hands, duplicate models, a vanilla item and world scale. If comparing Forge 1.20.1 Visor 0.6.0 and 0.6.1 keep calibration identical. A local view alone leaves multiplayer pending. |
 
-## Dual Physical hotbar ownership (0.14.2-alpha.4)
+Report with the full version, loader, Visor version, ID, mode, affected hand and observed result. Example format — `0.14.2-alpha.6 / Forge 1.20.1 / Visor 0.6.1 / DW6-SWAP / PARTIAL / left helper / owner switch skipped`.
 
-Use matching alpha.4 or later client and server builds. Grip means the Visor hotbar action. The contextual button is the Use or Trigger binding chosen in addon settings.
+### Skip and combine
 
-| ID | Status | Check |
-| --- | --- | --- |
-| DW4-RADIAL | PENDING | Select two guns in Physical. Both appear in hand without pressing Grip. Open each radial, including over a populated mount. Switch one hand to a pickaxe and verify the other hand keeps its item and HUD. Repeat with Four Holsters off and on. |
-| DW4-ASSIST | PENDING | With M700 held and an empty slot selected on the other hand, confirm the contextual button requests one native cycle when eligible. Try both Use and Trigger bindings. Grip opens the radial in the same location. |
-| DW4-MODE | PENDING | Switch from Advanced to Physical and back. Check for stale held state and verify Button and Advanced behavior against the alpha.3 baseline. |
-| DW4-IDENTITY | PENDING | Put identical Glock items in separate slots. Change or delete one during an interaction. Check the other item's count, HUD and state, including after rejoin and switching to flat. |
+- **No routine repeat** for DW20–23, DW25–26, H4-01–05, A6-JAM, A8-AUDIO, A8-BOLT, A8-MENU, A8-HINT or T09-01. A previous pass covers its reported scope only. DW4-RADIAL tests the newer Physical input path.
+- **One result per observation.** DW5-STATE covers A10-LEGACY routing. DW5-RETURN and DW5-IDENTITY cover the matching parts of A8-LIFE. Tracking loss and stow/reselect remain separate if skipped. Keep the single Advanced A10 inventory tests separate from Physical.
+- **Later sessions** for optics and calibration, room-space gestures, single Advanced, other profiles, optional dependencies and multiplayer. No need to change TOML, install a second Visor version or run the [70-display matrix](GUN-CHECKLIST.md) for the six rows above.
+- **Monitor only** for flicker. Capture one timestamp and log if it recurs. No deliberate reproduction loop.
 
-Use the [per-gun checklist](GUN-CHECKLIST.md) to find each default display, its model and sound references, and its next check.
+## Earlier results and remaining coverage
 
-## Dual wield — free-hand Grab to cycle (0.14.2-alpha.3 test build)
+The A6–A10 IDs below refer to the older **0.14.0** series. They are distinct from **0.14.2-alpha.6**. Historical protocol numbers and automated totals apply to those builds only. Use the current controls and matching builds above.
 
-Use matching updated client and server builds. These headset checks are pending.
-
-| ID | Status | Check |
-| --- | --- | --- |
-| DW-CYCLE01 | PENDING | In Physical or Advanced, hold an M700 and holster the other hand's gun. When the HUD says USE TO CYCLE, press Visor Grab once inside the M700's orange zone. Expect one native cycle on the held gun. Repeat with the hands reversed. |
-| DW-CYCLE02 | PENDING | Hold Grab outside the zone and move into it. Expect no cycle until a fresh press. Check that drawing from a nearby populated holster still takes priority. |
-| DW-CYCLE03 | PENDING | Try with an empty M700, with a tool selected in the assisting hand, and in Button mode. The shortcut should leave Grab available to Visor. Confirm the other gun's ammo stays unchanged across all cases. |
-| DW-STOW01 | PENDING | With two held guns, stow one and immediately select a tool in that hand. Watch and listen for a late flash, kick or controller pulse on the tool. Check the still-held gun retains its HUD and responds normally. Repeat with the opposite hand. |
-| DW-STOW02 | PENDING | Press Use and immediately release Grab on the same gun. If both events occur before the next input tick, check that the stowed gun does not start a reload and that the other gun's ammo count stays the same. |
-
-Updated **2026-11-05**. Current working source includes alpha.10 changes and the revolver flick settings; matching client/server, protocol **37**. Build labels remain target-specific; use matching rebuilt artifacts. This file is the active tracker; older release checklists are historical evidence.
-
-## Revolver flick Use settings — new targeted checks
+## Optional single-mode settings and motion checks
 
 Menu: `/visor_tacz menu` → Controls → Advanced Handling (use page controls if needed). Applies to single-gun Physical and Advanced revolvers; Independent dual OFF. Defaults: **opening Use required ON**, **closing Use required OFF**. Press holding-hand Use then flick within 1.2 seconds; holding Use is not required. Contextual Grab opening/closing remains available. Break-action/Lonetrail controls are unchanged.
 
@@ -60,9 +52,9 @@ Menu: `/visor_tacz menu` → Controls → Advanced Handling (use page controls i
 
 Protocol37 requires matching rebuilt client/server. Automated motion tests pass; these headset checks remain pending. All previous PASS results below are retained.
 
-## PR1 room-space revolver flick fix
+## Optional room-space regression checks
 
-New packet37 requires matching rebuilt client/server. Room samples are used for single-gun Physical/Advanced cylinder flicks; other mechanisms and gravity unload are unchanged. No headset pass is implied by automated tests.
+Use the matching current client and server. The room-space cases and CY-USE cases can share one session. Record the individual results.
 
 | ID | Status | Check |
 | --- | --- | --- |
@@ -78,13 +70,13 @@ New packet37 requires matching rebuilt client/server. Room samples are used for 
 - **PENDING**: no explicit result yet. **OPEN ISSUE**: unresolved report, no new fix claimed; investigate when ready rather than repeatedly test unchanged code.
 - **MONITOR**: report recurrence, no forced repeated reproduction. **MERGED**: use its replacement; do not run twice.
 
-Start with alpha.10 targeted checks for this change; preserve previous passes. Then choose untested subcases for the mechanism you are working on. Keep Independent dual wield **OFF** for legacy single-gun Physical/Advanced tests. Alpha.8 adds experimental Physical Glock17 in either dual hand; other dual guns use Button handling. Old single-gun passes do not certify dual mode, and dual changes do not automatically invalidate those passes.
+Use the six current rows at the top first. For earlier single-mode checks turn Independent dual OFF. Preserve prior results by build, hand, mode and model. A different slot, observer or mode is a separate subcase only if it covers an outstanding behavior.
 
 Preserve personal calibration. Use Survival and record inventory + gun + chamber for ammo tests. Save geometry before testing server interactions. Record gun/pack ID, loader, mode, handedness, shaders, version and logs for failures. Template: `0.14.0-alpha.4 DW23 PARTIAL — Glock reload audible, CZ75 silent; Forge, right-handed`. A subcase result updates only that subcase.
 
-Alpha.5 source adds the opt-in four-holster foundation; it still uses dual Button handling. Per-weapon Physical integration and all-four remote display are not ready to test. H4 checks do not supersede alpha.4 results.
+### Historical build evidence
 
-Automated evidence: alpha.4 passed **236 tests per loader**, Forge/Fabric packaging and gun-equipped server smoke tests. These are not headset, audio, stereo, actual mining or multiplayer gameplay passes.
+0.14.0-alpha.4 passed 236 automated tests per loader, packaging and server smoke tests. This is separate from the 0.14.2 series.
 
 Alpha.6 automated evidence: 267 tests per Forge/Fabric 1.20.1 and Fabric 1.21.1 target; 268 on NeoForge 1.21.1. No headset validation or packaged JAR in this update.
 
@@ -92,7 +84,7 @@ Alpha.7 automated evidence: all four compiled; 285 tests passed per Forge/Fabric
 
 Alpha.8 automated evidence: 303 tests per Forge/Fabric 1.20.1 and Fabric 1.21.1 target, 304 on NeoForge 1.21.1. These cover reservation accounting, ADS calibration persistence, sound selection and existing regressions; full VR interaction and reconnect behavior still need the tests below.
 
-## Alpha.10 targeted checks
+## Historical 0.14.0-alpha.10 targeted checks
 
 Automated validation: 335 tests per Forge/Fabric 1.20.1 and Fabric 1.21.1; 336 on NeoForge 1.21.1, plus 1.21.1 component-persistence checks. Headset/runtime checks below remain pending.
 
@@ -108,13 +100,12 @@ Use a saved test world and **Survival, Advanced, Independent dual OFF**. Start w
 | A10-REMOVE | PENDING | Run `/visor_tacz_prepare_uninstall` with carried reservations: seated ammo/chamber unchanged, held rounds recovered once. Repeat command. Retrieve stored gun and repeat. Only then test without addon in world copy. |
 | A10-ROUNDS | PENDING | Loaded/empty magazine top; chambered/empty chamber; partial action opening and tilt. Visual motion bounded, count unchanged. Full stroke still owns actual ejection. Native model parts must exist. |
 | A10-ACCURACY | PENDING | Controls > Accuracy: compare native/ADS-equivalent hip-fire at fixed distance with recoil ON. Kick affects follow-up shots; flat stays native; pellet rules remain. Dedicated server non-OP cannot self-enable, OP can grant per player. |
-| A10-LEGACY | PENDING | Physical, not Advanced: ordinary Glock reload retains previous behavior. Dual Physical Glock stays on existing path, not tactical. Targeted input-routing check only. |
 
-## Alpha.9 targeted checks after alpha.8 feedback
+## Historical 0.14.0-alpha.9 targeted checks after alpha.8 feedback
 
 Automated validation: 314 tests each on Forge/Fabric 1.20.1 and Fabric 1.21.1; 315 on NeoForge 1.21.1. No headset pass or packaged JAR is claimed.
 
-Do **not** rerun every A7 RETEST. Preserve passes; use the narrow outstanding checks below and A8-LIFE. A8-LIFE tests native inventory/stack replacement plus reserved magazine recovery across transitions; pure accounting tests cannot simulate every live inventory packet or VR disconnect.
+A8-LIFE retains only interruptions left uncovered by DW5-RETURN or DW5-IDENTITY. Carry forward previous passes.
 
 | ID | Status | Procedure |
 | --- | --- | --- |
@@ -122,30 +113,30 @@ Do **not** rerun every A7 RETEST. Preserve passes; use the narrow outstanding ch
 | A9-ADS | PENDING | After geometry changes, inspect named holographic/red-dot purple marker with debug ON outside calibration. Review old negative workaround offsets rather than overwrite them automatically. With stable support, lower gun from eye and return repeatedly; ADS reacquires without sideways hunting. Save/reload attachment overrides remains A8-ADS. |
 | A9-SUPPORT | PENDING | M1014 calibration has separate blue Support and orange Rack pages. Save support position/size at foregrip; verify support aim and action handle remain independent. |
 
-## Alpha.8 targeted checks
+## Historical 0.14.0-alpha.8 targeted checks
 
-Protocol34, matching client/server. The first Physical dual milestone targets Glock17; unsupported guns remain Button. Advanced dual manipulation and finger spinning are not enabled.
+The older alpha.8 introduced dual Physical Glock support. Use the current controls on the installed build.
 
 | ID | Status | Procedure |
 | --- | --- | --- |
-| A8-GLOCK | **PARTIAL** — alpha.8 removal and slide pull PASS; inventory count untested. Missing muzzle flash/ejection/slide feedback OPEN; see A9-FEEDBACK. | Physical mode + independent dual: Glock in right, other gun stowed. Remove magazine with free hand, obtain ammo-backed magazine at pouch, insert, rack and fire. Repeat with Glock left. Gun/chamber/inventory count conserved. |
+| A8-GLOCK | **PARTIAL** — removal and slide input passed in alpha.8. | Use DW5-STATE and DW5-RETURN for counts. A9-FEEDBACK remains separate. No repeat of the earlier controls test. |
 | A8-TWO | **PASS (reported scope)** — alpha.8 seems OK; conservation remains A8-LIFE. | Two Glocks held: neither hand can simultaneously manipulate the other gun. Stow one, reload the other; repeat reversed. No shared reload or wrong-slot ammo changes. |
-| A8-LIFE | **PENDING** — reservation recovery and item identity edge cases; not a confirmed alpha.8 duplication report. | Stow/reselect, disconnect, tracking loss and inventory-delete during removed-mag/rack stages. No duplicate/refunded twice rounds, no resurrected item, and unrelated gun remains usable. |
-| A8-AIM | **PARTIAL** — M4/M700 support PASS; ADS re-entry inconsistent; M1014 support misplaced and calibration page missing. See A9-ADS/A9-SUPPORT. | Dual long gun with other hand available under foregrip: model and shot aim both respond to support hand. Stowed gun selection counts as available; actually held second gun prevents support. M1014 has separate support and action zones. |
+| A8-LIFE | **PENDING** — only remaining interruption types. | Reuse DW5-RETURN and DW5-IDENTITY observations. Keep stow/reselect and tracking loss during an interaction open if skipped. Record these in an applicable mode. Compare both slots and exact totals. |
+| A8-AIM | **PARTIAL** — M4/M700 support PASS; ADS re-entry inconsistent; M1014 support placement and missing page were reported on alpha.8. See A9-ADS/A9-SUPPORT. | Dual long gun with other hand available under foregrip: model and shot aim both respond to support hand. Stowed gun selection counts as available; actually held second gun prevents support. M1014 has separate support and action zones. |
 | A8-AUDIO | **PASS** — alpha.8 user report; no routine repeat. | Main M700 cycles once audibly, matching offhand; DB2/DB4 and AA12 reload audible in either hand. |
 | A8-ADS | **PENDING** — user has not tested attachment save/reload isolation; scope positions investigated separately in A9-ADS. | Gun base ADS offset retained; select attachment/view context, adjust offset and size, save, change optic and return. Each context retains own correction. Verify purple guide and ADS agree in single/dual. |
 | A8-BOLT | **PASS** — alpha.8 user report. | Advanced M700: keep Grab on bolt through up/back/front/down, then lift again without releasing. Gun stays supported; no auto-transfer to handle or unintended holster. Release bolt then deliberately grab handle normally. |
 | A8-MENU | **PASS** — alpha.8; rearrangement is future polish. | Open Advanced Handling in short VR canvas: navigate pages; Back remains visible and clickable. Desktop still usable. |
 | A8-HINT | **PASS** — alpha.8 improved. | M700 support/return hint uses short stacked lines, less horizontal scope obstruction. |
 
-## Alpha.7 targeted checks
+## Historical 0.14.0-alpha.7 targeted checks
 
 Alpha.6 passes above/below stay passed. DW22 is no longer marked RETEST. AH59 had no result text, so remains pending. This historical alpha.7 section predates the alpha.8 Physical Glock milestone; Advanced independent dual remains deferred.
 
 | ID | Status | Procedure |
 | --- | --- | --- |
 | A7-FIRE | **PASS** - user alpha.7 result; preserve tested scope. | Rhino, Taurus 500, Taurus 943 in each dual hand: press/hold trigger, native charge delay then shot; release early cancels. Simultaneous fire remains independent. |
-| A7-CYCLE | **PASS cycling / PARTIAL interruption** — alpha.8 cycling OK; holstered Button reload continues as current behavior. Interruptions consolidated into A8-LIFE. | Same manual-action gun right then left: automatic native Button cycling must agree; compare ammo/chamber, reload and interruption. |
+| A7-CYCLE | **PASS cycling / PARTIAL interruption** — alpha.8 cycling passed. Earlier stowed Button activity was observed. | Check current cancellation in DW-STOW01. Reuse DW06 for focus and connection changes. Keep Button interruptions separate from Physical reservations. |
 | A7-AUDIO | **MERGED** — A8-AUDIO covers M700/DB/AA12. Only untested SPAS-12/M1014 audio remains optional coverage. | SPAS-12, M1014, AA12 and break-action shotguns: dual reload clips audible per hand, including stages. |
 | A7-ADS | **MERGED** — A9-ADS tracks remaining acquisition issue; support attachment passed for M4/M700. | Dual long gun with other gun stowed: free hand under barrel, eye aligned. ADS should affect native spread, and supporting hand cursor hides. Move hand away, ADS ends when required. |
 | A7-OPTICS | **PARTIAL** — user alpha.7 probably OK; no blanket repeat. Exact advertised 2x pistol optic ID remains pending; ADS marker placement is A9-ADS. | Single and dual 1x lenses preserve muzzle/barrel in aperture. Magnified lenses retain scene zoom. Exact advertised2x sight ID pending. |
@@ -155,24 +146,23 @@ Alpha.6 passes above/below stay passed. DW22 is no longer marked RETEST. AH59 ha
 | A7-HUD | **PASS** - user alpha.7 result; preserve tested scope. | M700 on-gun HUD shifted 8cm right; wrist placement unchanged. |
 | A7-MOUNTS | **PASS** - user alpha.7 result; preserve tested scope. | Four Holsters preset R5 L7 C2 B6: right5, left7, chest2, back6. Existing saved bindings are retained until preset pressed. |
 
-## Alpha.6 targeted checks
+## Historical 0.14.0-alpha.6 targeted checks
 
-These are source fixes, not headset passes. Match protocol 33 on client/server (alpha.5.1 uses 32).
+Historical evidence only. The alpha.6 IDs here predate the current DW6 rows.
 
 | ID | Status | Focused check |
 | --- | --- | --- |
 | A6-JAM | **PASS** - user alpha.6 result; preserve tested scope. | Supported durability installed: jam each dual Glock in turn. Hold that hand's Use two seconds; progress and clear only that gun. Early release/stow/focus loss/slot change cancels progress. Other hand remains usable. |
 | A6-LOCK | **PASS** - user alpha.6 result; preserve tested scope. | Dual OFF: offhand selected gun cannot block main; main reservation remains. Dual ON: both reservations block radial stealing. Ordinary items behave normally. |
 | A6-DRAW | **PASS** - user alpha.6 result; preserve tested scope. | Draw back shotgun right, stow, draw same gun left; reverse. Fresh Grab inside zone succeeds despite selected reservation; actually held guns cannot be stolen. Holding Grab before entering still cannot draw. Inventory count unchanged. |
-| A6-OPTICS | RETEST | Each hand then both: 1x and QMK-152 without shaders. Clear lenses, correct reticles and existing magnification in both eyes. Shader magnification limitation remains. |
+| A6-OPTICS | **PARTIAL** — A7-OPTICS was provisionally OK. Individual views still lack confirmation. | Skip the broad lens retest. Use O01/O02 for outstanding named lens and per-eye cases, including unverified dual views. A9-ADS covers alignment separately. |
 | A6-CATCH | **PASS** - user alpha.6 result; preserve tested scope. | Advanced revolver live rounds visibly fall then disappear at catching-hand height; recovered count exactly once. Spent rounds keep falling. Physical auto-recovery unchanged. |
 | A6-CURSOR | **PASS** - user alpha.6 result; preserve tested scope. | Holding our gun hides native TaCZ central cursor; hit markers remain. Flat/addon-off and unclaimed interactions retain behavior. Other addons' own reticles are outside this native hook. |
-| A6-HUD | **PASS** - user alpha.6 result; preserve tested scope. | Stereo alignment PASS alpha.5.1. Water overlap needs retest after deferred draw change, each eye without shaders. Shader ordering separate. |
-| A6-POSE | PENDING multiplayer confirmation | Local native held-item duplicate suppression added: check Visor third-person has only our custom gun per drawable binding. Arm mismatch, full offhand avatar behavior and three pose options remain OPEN. Multiplayer needs a separate observer. See THIRD-PERSON-POSE-DESIGN.md. |
+| A6-HUD | **PASS** — stereo and water overlap reported OK. | Preserve the reported scope. DW25 also passed. Shader-specific ordering remains separate. |
 
 ## Important limits and superseded requirements
 
-- Alpha.6 adds per-hand Button hold-Use durability clearing and dual lens rendering; headset checks pending. Physical dual reload remains pending.
+- A6-JAM passed in its reported scope. The older alpha.6 protocol and the alpha.3 Physical Grip instructions are retired.
 - Original 0.7.x black-optics blanket failure is superseded by the 0.8.0 old/new-world success report. Named optic/decal subcases remain below. Shader-pack magnification is unsupported, not a failed zoom test.
 - M870/M700 use generic jams; their rejection of pistol-style dud/double-feed is not automatically a bug.
 - Physical revolvers recover live rounds automatically; Advanced requires catching under the action. Loose cosmetic props themselves are not pickups. Old “always discard every live round” expectations are obsolete.
@@ -180,44 +170,22 @@ These are source fixes, not headset passes. Match protocol 33 on client/server (
 - Newer review-tooltip N01–N06 conflicted with older gun test IDs. Here they are **FIX-N01–FIX-N06**; older M700/MP5 N03–N06 keep their original IDs.
 - Reported A44 is treated as AH44. AH20/AH28–31 map to AH47; AH36 to AH44; AH41 to AH61/F04; AH51 to AH61; F03/F08 to M4 baseline/S07; F06 to J03; F07 to R02; A01 to F02. Historical N01/N02/N07/N08 are covered by bolt/MP5/calibration/observer rows.
 
-## Focused re-tests
+## Focused follow-ups for earlier reports
 
 | ID | Result / remaining scope | Procedure and expected behavior |
 |---|---|---|
-| FIX-N01 | **PASS** - user reports OK on alpha.5.1; preserve tested scope. | MK23 Physical and Advanced: manual mode shot/rack; auto mode last round; compare Button/flat / No automatic hand-rack clip sound on physical shots; real shot and deliberate action sounds remain. Auto-last cause was not reproduced from the bundled upstream clip, so test the installed pack |
-| G02 | **PASS** - user reports OK on alpha.5.1; preserve tested scope. | Partial rack ejects nothing, full rack ejects once at rearward completion, holding there repeats nothing. Five complete live racks discard five rounds if available. Record sound and live/spent size issues. |
-| DW20 | **PASS** - user reports OK on alpha.5.1. Explicit cross-hand holster transfer is a separate new check. | Keep right gun drawn; change only left hotbar between guns, tool and empty slot. Repeat reversed. — Unchanged hand stays drawn; its reload is not cancelled. |
-| DW21 | **PASS (local first-person scope)** - user reports OK on alpha.5.1. Third-person/multiplayer models and arm alignment remain separate open issues. | Main selected slot empty, offhand Glock; then two shotguns. — Each assigned gun visible and independently drawable. |
-| DW22 | **PASS** - user alpha.6 result; preserve tested scope. | Fire shotgun and Glock, then two Glocks simultaneously. — Glock keeps its own firing interval; both shot sounds play. |
-| DW23 | **PASS** - user alpha.6 result; preserve tested scope. | Reload Glock, Deagle and CZ75 independently and together; cancel one. — Native keyframe sounds play, cancelled gun stops its own sequence. |
-| DW24 | **RETEST** — New Button/dual purple-eye + blue-support ADS; opposite holstered gun now counts free. Test two-hand ADS ON, then OFF separately. | Hold one gun near eye with opposite hand in blue support zone; holster opposite gun, then draw it or select a tool. — Purple + blue zones enable ADS; occupied support hand blocks two-hand ADS. |
-| DW25 | **PASS** - user alpha.6 result; preserve tested scope. | Compare both eyes over snow/water using GUN and WRIST HUD. — Dark readable background; consistent text between eyes. |
-| DW26 | **PASS** - user alpha.6 result; preserve tested scope. | Holster gun and mine dirt; draw it and repeat; switch to pickaxe. — Holstered gun allows fist-speed mining, drawn gun fires, pickaxe mines normally. |
+| DW24 | **RETEST** — Combine with DW6-HANDS and DW6-ROUTE only if Button and both two-hand settings are actually checked. Include the support cursor from FIX-N03. A9-ADS covers reacquisition. Test two-hand ADS ON, then OFF separately. | Hold one gun near eye with opposite hand in blue support zone; holster opposite gun, then draw it or select a tool. — Purple + blue zones enable ADS; occupied support hand blocks two-hand ADS. |
 | NEW-MAG | **RETEST** — User reported old 1–2-second-like velocity/angle behavior; physics changed after earlier basic ejection checks. No new explicit pass. | Glock/M4 magazine ejection: stationary down/tilted, then flick after release. Watch initial slot constraint then free fall; no stale prior-motion launch. Slow/fast flick; count ammo through interruption. |
-| NEW-REJOIN | **RETEST** — Old 0.8.0 report of Physical ceasing after rejoin; later M870 old-world case too. Do not create a new world as the first workaround. | Physical gun in existing world: leave/rejoin, compare another gun and fresh stack in same world, preserve logs/config. |
+| NEW-REJOIN | **RETEST** — Combine the M870 old-world portion with S06. Old 0.8.0 report of Physical ceasing after rejoin; later M870 old-world case too. Do not create a new world as the first workaround. | Physical gun in existing world: leave/rejoin, compare another gun and fresh stack in same world, preserve logs/config. |
 
-## Not yet tested
+## Backlog by feature • choose only relevant cases
 
 | ID | Result / remaining scope | Procedure and expected behavior |
 |---|---|---|
-| H4-01 | **PASS** - user alpha.6 result; preserve tested scope. | Four holsters / assignment rules: enable, put two pistols and two rifles in hotbar with tools between. Ascending/descending maps correct slots; all four visible with a tool selected. No extra inventory items. |
-| H4-02 | **PASS** - user alpha.6 result; preserve tested scope. | Bind all mounts; wrong gun class and duplicate binding stay empty with one chat line, not per-tick spam. Replace invalid with valid then invalid again: one new warning. Disabled mount stays empty. |
-| H4-03 | **PASS** - user alpha.6 result; preserve tested scope. | Lock ON: either radial and main wheel/number selection cannot steal other selected TaCZ slot. OFF: unheld collision follows Visor. Held gun protected regardless; ordinary tool collision unchanged. |
-| H4-04 | **PASS** - user alpha.6 result; preserve tested scope. | Empty required ON: selected mounted/holstered gun counts empty, actual tool blocks draw. OFF: draw switches away from tool and tool remains in original slot. Held gun cannot be replaced. Release returns gun to its reserved mount. |
-| H4-05 | **PASS** - user alpha.6 result; preserve tested scope. | Hold Grab outside mount, move inside: no draw. Release/repress inside draws once. An already-cancelled press cannot draw. Release remains handled after leaving zone; menu/focus loss does not auto-regrab. Test while holding another mod's item. |
-| H4-06 | **PENDING** — mount calibration and lifecycle. | Four Holsters menu: calibrate one mount, Save/Close, rejoin and verify saved position. Reopen, change position then Cancel: saved position returns. Draw a gun, change assignment rule while still holding it: its mount should not jump until stowed. Finally inventory-drop/delete that gun: no model or real item should return (INV01). Do each subcase separately. |
-| FIX-N03 | **PASS** - user alpha.6 result; preserve tested scope. Dual support-hand cursor exception tracked in A7-ADS. | Pistol and rifle: hold gun, engage/disengage support, transfer bolt hand, holster; open wrist/menu GUI / Occupied hands' world aiming marks disappear; free hands' marks return; GUI cursor remains usable |
-| FIX-N04 | **PASS** - user alpha.6 result; preserve tested scope. Cylinder close effort tracked in A7-FLICK. | Physical revolver: main Use then 2 cm left; open, 8 cm deliberate right stroke and stop; tilt upward and shake; pink eject / Same opening/closing/shake gestures as Advanced. Physical live rounds recover automatically without catching; spent cases never become ammo. Advanced still needs empty catching hand. Check survival totals, full inventory overflow, speedloader and single-round loading |
-| FIX-N05 | **PASS** - user alpha.6 result; preserve tested scope. Held bolt-to-handle transition tracked in A7-BOLT. | M700 open bolt: sweep forward and down in one motion through orange handle; repeat straight down at rear, lateral miss and reverse motion / Forward/down chambers once and locks; down-only at rear cannot close open bolt. Test Physical and Advanced with support transfer |
-| FIX-N06 | **PASS** - user alpha.6 result; preserve tested scope. Held bolt-to-handle transition tracked in A7-BOLT. | Gun tooltips: base physical gun, button-only gun, unsupported custom gun/display; edit review TOML and reload / B/P/AH reflect actual profiles; pack/calibration labels follow exact gun/display entry. Unlisted stays unverified. Invalid file shows error and does not overwrite file or calibration |
+| H4-06 | **PENDING** — offhand mount persistence and lifecycle. | Save only the offhand mount, edit again, Cancel and rejoin. The saved position persists and the main mount stays unchanged. Change the assignment rule while holding an item. Its mount should stay put until stowed. Reuse the removal evidence from DW5-IDENTITY or INV01 only if the mount was observed too. |
 | T09-12 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Compare all existing grip/holster/inspection fits; test matching versus mismatched TOML on a spare server / Existing saved calibration is unchanged; mismatch pauses compatibility with a message, rather than using Legacy |
-| AH52 | **PASS** - user alpha.6 result; preserve tested scope. | Controls: cycle Button -> Physical -> Advanced -> Button. Button keeps native reload; Physical has no holster/toss/inspection. Switching mid reload recovers reserved ammo once. |
-| AH55 | **PASS** - user alpha.6 result; preserve tested scope. | Grab body with either hand, grab a second part with the other, release first, repeat. No snap during carry handoff. Return the gun's handle to its holster and release the final hand; no toss required. |
-| AH56 | **PASS** - user alpha.6 result; preserve tested scope. | While held, offhand radial cannot select the gun's occupied hotbar slot; other slots still work. After holstering, slot selection is normal. |
-| AH57 | **PASS** - user alpha.6 result; preserve tested scope. New deliberate slide lock tracked in A7-LOCK. | Advanced one-hand pistol reload: hold body in offhand OR leave gun holstered; main Use drops mag. Main Grip at pouch retrieves replacement; move to green magwell and release Grip. Use releases locked slide; otherwise rack with free main Grip. No shots until normal main grip restored. Repeat partial magazine, empty magazine, disconnect and focus loss; count inventory + gun + chamber. No airborne reload. |
 | AH58 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Single Advanced Glock: fire until empty and slide locks back. Press Use once to remove magazine, release Use, wait about half a second, press Use again. Slide closes but magazine remains absent; Trigger cannot create a shot. Insert magazine and rack; check ammo count. |
 | AH59 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Inspection/carry at high refresh: smooth between game ticks. Repeat looking around and moving wrist; compare tossed prop. |
-| AH47 | **PASS** - user alpha.6 result; preserve tested scope. | Glock waist and M4/P90 chest holsters: visible grip equals pickup location. Downward roomscale crouch follows two-thirds of head movement (30 cm head -> 20 cm holster). Walk and stop to test gradual recenter; stationary looking should not orbit holster. Test lean, roomscale, snap turn, left hand and world scale. Movement is a head-based estimate, not torso tracking. Saved Y numbers retained; menu shows Y from eyes. |
 | AH05 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Toss using Grab release, then catch with Grab while Trigger is already held. Trigger is not the catch button. Catch must not fire; release/repress Trigger to shoot |
 | AH06 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Toss into empty offhand; return to main hand / SUPPORT hold, no offhand shots, pistol holster changes side; original slot unchanged; main re-grab restores shooting |
 | AH07 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Occupied offhand; attempt catch / Does not overwrite the item or catch through it |
@@ -252,7 +220,7 @@ These are source fixes, not headset passes. Match protocol 33 on client/server (
 | N05 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Native firing modes/selector, trigger release, blue support, tactical/empty reload, no spare ammo and full inventory. |
 | N06 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Check action model/sound, all three jam types and interrupted reload; repeat shared G01/G02 and J01-J04 on MP5. |
 | S07 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Open pump, pouch shell to pink port: inventory -1, chamber +1, tube unchanged. Closing consumes no tube shell when chamber already loaded. Cannot insert twice into occupied chamber; wrong port/open-pump underside insertion consumes nothing. |
-| S06 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Buttons/flatscreen native reload works. Retest the affected old-world gun; if grab fails, compare a fresh M870 in that same world before creating another world. |
+| S06 | **PENDING** — native Button and flat behavior. | Use NEW-REJOIN for the old-world M870 interaction. Record native behavior separately. |
 | J04 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Switch, focus loss, disconnect mid-clear: remaining count persists; already ejected rounds do not return. No repair of durability merely from clearing. |
 | J05 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Switch flat, use TaCZ Inspect (check binding; normally H). After native unjam, extra visuals clear; unejected reserved ammo returns once. Keep addon installed while testing its cleanup. |
 | J06 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | M870 and M700: `/visor_tacz_test jam`, then complete pump/bolt cycle. Partial gesture must not clear. These guns do not use the Glock/MP5 three visual jam mechanisms. |
@@ -278,25 +246,21 @@ These are source fixes, not headset passes. Match protocol 33 on client/server (
 | V05 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Switch physical -> buttons -> flat -> VR. Native reload/fire works; temporary open/spent clears without adding/removing live rounds. Test removing addon in a copied test world if desired. |
 | V06 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Generic `/visor_tacz_test jam` blocks firing; open/close clears it. Named dud/double-feed tests are intentionally rejected. Native durability remains optional. |
 | V07 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Remote flat observer sees open/closed action and held ammo preview; correct ammo model/sound. Cylinder emptying was observed working (T09-03/T09-11); validate this gun/observer only. |
-| B01 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Global Physical preference + AK47/UMP45: Buttons (Auto), trigger fires, main Use reloads. Returning to Glock/M4 restores physical preference. Global Buttons uses native reload everywhere; physical gestures/test commands do not interfere with fallback guns. |
-| B02 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Representatives AK47, UMP45, AWP/Kar98, AA12/DB Long, Minigun, M320/RPG-7: empty/tactical reload, native script/bolt/spin-up, burst/auto trigger release, survival ledger and projectile direction. Button reload does not promise complete desktop animation. |
+| B01 | **PENDING** — check single-mode fallback only. | With dual OFF and Physical selected, compare a bundled Button-only display such as AWP with a Physical display. The preference should survive switching back. AK47 and UMP45 now have Physical profiles and no longer qualify as fallback examples. |
+| B02 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Explicit Button mode. Representatives AK47, UMP45, AWP/Kar98, AA12/DB Long, Minigun, M320/RPG-7: empty/tactical reload, native script/bolt/spin-up, burst/auto trigger release, survival ledger and projectile direction. Button reload does not promise complete desktop animation. |
 | B03 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Long guns at default/100%/150% scale, near/far targets and walls. M320/RPG-7 muzzle origins are estimates: calibrate them. Oversized calibrated muzzle offsets may exceed server reach bounds. |
 | B04 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Spot-check every remaining entry in the support list: model, draw, aim, fire, reload, release and effective handling mode. Record each ID. Check runtime button fallback for installed pack guns and alternate displays; registration is not a physical-support or calibration pass. |
 | B05 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Flat friend native controls and remote button-gun rendering; focus loss/reconnect/switch mid-reload and exact ammo recovery. |
 | DW04 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Repeat with two identical guns and with a native burst pistol. Holster during a burst. — Same IDs do not share state. Delayed rounds stop after holstering/invalid tracking. |
 | DW05 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Hold Trigger while drawing or resuming focus. Release and press again. — No automatic shot before a fresh Trigger release. |
-| DW06 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Open menu, remove HMD, disconnect VD, switch flatscreen, leave/rejoin; repeat during reload. — Held input clears; no ghost fire, duplicate ammo, lost gun or stuck input. |
-| DW08 | **PENDING** — Ordinary hand-slot switching is DW20; only same-ID replacement/removal during reload and stale callbacks remain here. | Change either hotbar assignment, replace a gun with another of the same ID, or remove it while reloading. — Previous callbacks cannot fire/reload the replacement; no duplicated ammunition. |
-| DW09 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Assign two rifles, or a rifle plus pistol. Draw each in turn. — Chest/back mounts are reachable; both long guns remain drawn and fire independently (alpha.3). |
-| DW10 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Test left-handed setting, room-scale crouch, turn and walk. — Holsters stay reachable and drawing uses the intended hand. Report position offsets. |
-| DW11 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Have a flat player watch both pistols firing and holstering. — Two models, correct hands/origins, no duplicate vanilla gun model. |
+| DW06 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Reuse matching transitions from DW5-RETURN. Only test missing menu, focus, Virtual Desktop disconnect, flat and rejoin cases, including interruptions during native reload. — Held input clears; no ghost fire, duplicate ammo, lost gun or stuck input. |
+| DW08 | **PENDING** — native reload callback only. | Reuse DW5-IDENTITY for the Physical slot case and DW20 for ordinary switching. Check a same-ID replacement during a native reload separately. A prior callback must not alter the replacement. |
+| DW09 | **PENDING** — include DW17 in this session. | Check chest and back reach with two long items, both held at once, independent HUD and feedback, and stowing one at a time. A mixed pair alone leaves the two-long-item check pending. |
+| DW10 | **PENDING** — include DW19 in this session. | With left-handed settings, recenter facing forward, look down and sideways, turn, walk and crouch. Check both mounts recenter and stay reachable with the intended hand. |
 | DW12 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Aim through a wall or lose controller tracking while firing. — Invalid muzzle poses stop shooting. |
-| DW13 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Disable experimental option; retest existing Glock/M4 physical reload and M700 bolt. — Existing modes retain their prior behavior. |
+| DW13 | **PENDING** — only the unobserved Single cases. | After disabling dual, reuse the Glock observation from DW5-STATE. Check only the missing M4 and M700 Single transitions. |
 | DW14 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Give the two guns different ammo counts; fire/reload one, then both. — Each panel shows its own ammo/chamber and reload/cycle state. |
-| DW16 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Change only the offhand holster, Save, edit again and Cancel, leave/rejoin. — Main mount is unchanged; saved offhand position persists and unsaved edits are discarded. |
-| DW17 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Equip two Kriss or other long guns; draw and fire both, then holster separately. — Both remain held; independent shots/ammo/reload feedback. |
 | DW18 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Try GUN, WRIST, HUD, OFF display settings. — Two independent entries/panels, or none with OFF. |
-| DW19 | **PENDING** — No explicit user result recorded. Test once; record gun and subcase rather than marking every profile passed. | Recenter facing forward, then look down/sideways; walk and crouch. — Both mounts remain reachable and recenter together. |
 | BJ01 | **PENDING** — New alpha.4 single-gun Button hold-Use clear. Disable Independent dual wield. Optional supported Durability needed for jam; no-mod subcase must run without it. | Single Button mode supported jam: hold Use, release early, then hold fully. — Progress cancels early; full two-second hold clears jam. |
 | BJ02 | **PENDING** — New alpha.4 single-gun Button hold-Use clear. Disable Independent dual wield. Optional supported Durability needed for jam; no-mod subcase must run without it. | During clear, change slot, open menu, lose headset focus; test without durability installed. — No stale clearing/firing; absent optional mod causes no error. |
 | NEW-CAL | **PENDING** — Requested desktop UI added in 0.13.0; no explicit acceptance result. | Desktop calibration: drag orbit, scroll zoom, click ±X/±Y/±Z; X/Y/Z and Shift opposite. Selected guide visible over gun; approximate hand/controller outlines visible. Save/reopen offsets unchanged. |
@@ -318,11 +282,10 @@ These are source fixes, not headset passes. Match protocol 33 on client/server (
 | T09-02 | **PARTIAL** — Shot animation OK; jam priority not tested. Only jam subcase remains. | Glock, M4, MP5, SCAR: fire slowly and rapidly, then empty, manually rack, and test a jam / Slide/bolt cycles visually after shots; the receiver stays at the controller; empty/jam/manual-action positions take priority; no extra ammo loss |
 | T09-06 | **PARTIAL** — Speedloader behavior OK; offhand Use retrieval not tested. Only that input path remains. | Taurus 500/Rhino: open, remove cases; Grip at pouch (Advanced) or offhand Use (Physical/Advanced), move to green zone and release / Native speedloader preview; fills vacant chambers using inventory ammo only. Try inventory smaller than capacity and a partly occupied cylinder |
 | T09-09 | **PARTIAL** — Interruption behavior OK; transition to flatscreen not tested. Only flat transition/count check remains. | Interrupt speedloader retrieval by disconnecting, changing item, or returning to flat; compare inventory+gun counts / No ammo consumed until insertion, no duplicated rounds; native gun remains usable in Button/flat |
-| T09-13 | **PARTIAL** — Advanced OK. Physical return with Use and ten-cycle no-drift/support-steering check remain; AH60 is merged here. | M700 Physical: hold support, shoot, transfer main hand to bolt, complete stroke, return near handle and press Use; repeat 10 times without releasing support. Then move support hand sideways. Repeat in Advanced / Physical returns to the same calibrated grip each cycle, without the reported cumulative 2–4 cm drop; support still steers. Advanced preserves the held scope pose on regrip. Also release/regrab support and check no stale offset survives |
+| T09-13 | **PARTIAL** — Advanced OK. Physical return with Use and ten-cycle no-drift/support-steering check remain; AH60 is merged here. | M700 Physical: hold support, shoot, transfer main hand to bolt, complete stroke, return near handle and press Use; repeat 10 times without releasing support. Check that Physical retains its calibrated hand position without the reported cumulative 2–4 cm drop. Support should still steer. Also release/regrab support and check no stale offset survives |
 | AH61 | **PARTIAL** — Local Advanced regrip OK; flat observer remains. Do not repeat the already-passed local behavior. | M700 Advanced: complete bolt cycle, Grip within the 4 cm re-grip area. Preserve gun pose, then move offhand left/right/up: aim follows both hands. Release support and re-grab; repeat with flat observer and non-default calibration. |
 | AH44 | **PARTIAL** — Inspection fit OK on Glock only (reported A44/AH44). Test another magazine pistol and Deagle family plus persistence; shared data is not per-gun validation. Editor Save/Close cases are AH32–35. | Glock: Advanced Handling -> Calibrate inspection grip. Adjust XYZ and pitch/yaw/roll with live partial/closed-slide preview. Fine 1 mm/1 degree, coarse 1 cm/10 degrees. Save stays open and becomes Close with no Cancel; edits restore Save + Cancel. Cancel discards only changes since the last save. Restart and reload JSON; normal aiming calibration is unchanged. Repeat another magazine pistol. No forced upward pose remains. |
 | F01 | **PARTIAL** — 0.9.2 F01 + G01 all OK, but ammo deduction/slide-ready delay reported. Retest only immediate post-insertion slide release and timing; keep prior normal accounting pass. Other pistols retain individual P02/P03 checks. | Empty Glock, replace magazine, immediately press main-hand Use: slide closes and one round chambers. Repeat using offhand Use at cyan region with Grab=TRIGGER, configured Grab at that region, and slide racking. Repeated release presses must not consume additional ammo. Wrong-zone offhand input must not release. |
-| G01 | **PARTIAL** — 0.9.2 F01 + G01 all OK, but ammo deduction/slide-ready delay reported. Retest only immediate post-insertion slide release and timing; keep prior normal accounting pass. Other pistols retain individual P02/P03 checks. | Tactical reload retains a live chamber; empty reload requires physical chambering. Test partial/no spare ammo, native capacity attachments, loaded-chamber racking and magazine removed. A removed magazine permits only an already chambered shot, not feeding hidden rounds. |
 | G03 | **PARTIAL** — Wall rejection passed; sprint reload allowed and not treated as failure. Any remaining exact native mode/rate comparisons are unreported. Mixed dual cooldown is DW22. | Compare modes/rate/cooldown with flat TaCZ. No shots while invalid reload/action state or through a wall. Recover when muzzle is clear. Sprint reload being allowed is not automatically a bug. |
 | S04 | **PARTIAL** — Open pump stays back and manual close works. Only partial-stroke/no-repeat-at-rear accounting remains explicitly unconfirmed. | Partial rear stroke does nothing; complete rear stroke ejects once; hold/release open/re-grab then close feeds at most one. |
 | S05 | **PARTIAL** — Disconnect shell counts passed. Other cancellations and side-port interruption still need exact counts. | Invalid shell release, switch, focus loss, disconnect: preview consumes nothing; committed insertion stays committed. Include full tube and empty tube/chamber. Disconnect counts previously passed; side-port loading still needs that check. |
@@ -334,26 +297,24 @@ These are source fixes, not headset passes. Match protocol 33 on client/server (
 | C03 | **PARTIAL** — 0.7.0 basic scale/box/menu tests OK. Only later changes remain: scale-lock ON/OFF, new zone bounds/pages. The old bounds mismatch disappeared in a clean profile; do not label it a current confirmed failure. | Each gun exposes its actions; no overlapping text. Glock now has support and release; M870 pink port now has size controls. |
 | C04 | **PARTIAL** — 0.7.0 and 0.7.1-era persistence/cancel OK. New inspection/magazine/dual-holster editors have separate checks; repeat only newly added fields or a reproduced migration issue. | Existing nonzero offsets remain. Per-gun save, switch, reconnect, restart; Cancel/Escape reverts preview; page reset affects only selected setting. Include new release/support/casing controls. |
 | C06 | **PARTIAL** — Hide guides in normal play passed; ensure guides still show while calibrating. Do not repeat ordinary hide/show behavior. | Debug OFF hides guides in play but calibration still shows them. Interaction/ADS unaffected; preference persists. |
-| D01 | **PARTIAL** — Gun/Wrist/HUD displays and status command worked in 0.7.0. New contrast/stereo and two-gun values are DW14/DW25; original visibility need not be repeated. | Gun/Wrist/HUD/OFF and `/visor_tacz status`: ammo, chamber, ADS, target and action match; preferences persist. Verify wrist placement independently of normal GUI HUD. |
+| D01 | **PARTIAL** — Gun/Wrist/HUD displays and status command worked in 0.7.0. Contrast and stereo passed DW25. Verify outstanding per-slot values and visibility together in DW14/DW18. Skip the original visibility check. | Gun/Wrist/HUD/OFF and `/visor_tacz status`: ammo, chamber, ADS, target and action match; preferences persist. Verify wrist placement independently of normal GUI HUD. |
 | I01 | **PARTIAL** — Focus-only and full Virtual Desktop reconnect passed (0.7.0 and 0.9.2). Other held-trigger menu/slot/death cases remain; new dual interruptions are DW05/DW06. | Focus/tracking loss while firing semi/auto, menu, slot change and death while trigger held: no stuck fire or firing merely on resume. New press works. Previous ordinary focus/reconnect tests passed. |
 | I03 | **PARTIAL** — Gun handedness switching worked; Visor Essential menu placement prevented full test. Remaining movement/occupied-hand/M700 cases only. | Left-handed mode, crouch, roomscale and snap-turn; occupied assigned offhand blocks grabs. Include M700 transfer. Record Visor Essential menu positioning separately if it prevents the test. No dual wield. |
 | R01 | **PARTIAL** — Disconnect mid-reload worked; user was unsure about an extra round. Exact before/after inventory + gun + chamber, second rejoin and restart remain unverified. | Disconnect before/after native ammo commit and with mag removed. Rejoin twice, selected and unselected gun; recover once, keep committed ammo and charging requirement. Orderly server restart too; include Glock/M4/MP5/M700. |
 | O01 | **PARTIAL** — 0.8.0 user said scopes work in old and new worlds. This supersedes blanket black-scope failure; exact named optic/each-eye clipping remains unreported. | Later general scope success supersedes the old blanket black-optics failure. Confirm named examples (QMK-152, TA31 ACOG, previously black red dots) by exact ID, each eye, head movement and lens clipping. |
 | O02 | **PARTIAL** — QMK zoom worked previously, but bullet decal/scope scene and front-sight intrusion were reported. Retest those specific visuals; shader zoom absence is an implementation limit. | Shader OFF: magnification, off-axis behavior, near/far targets, bullet marks inside lens, no unzoomed decal visible over lens, and no incorrect muzzle/front-sight intrusion. Record scale/zoom/gun. |
-| DW02 | **PARTIAL** — Earlier shooting/ammo behavior provisionally OK. Later audio and mixed-gun cooldown reports need only DW22; do not repeat original aim checks unless they fail. | Fire right only, left only, then both. — Bullets follow the correct controller; only the fired weapon loses ammo. Confirm recoil and sound on each. |
-| DW03 | **PARTIAL** — Independent reload/ammo behavior reported OK. Missing pistol reload sounds remain the DW23 retest; this does not invalidate the earlier ammo result. | Empty one pistol; Use on that hand while firing the other. — Reload timing and ammo deduction stay with that pistol; the other remains usable. |
-| DW07 | **PARTIAL** — Latest user report OK, except returning to pickaxe untested. Holstered mining damage subsequently failed; test DW26, not the whole original row. | Holster both; use doors/buttons and Trigger world interaction. Disable dual option and use a pickaxe. — Inputs return to Visor. Existing single-gun handling works again. |
+| DW07 | **PARTIAL** — ordinary world interactions passed, holstered mining passed DW26. | Only verify a pickaxe immediately after turning dual OFF. Combine with DW5-STATE. A tool switch with dual still enabled does not establish this result. |
 
 ## Known open reports — do not repeatedly retest without a change
 
 | ID | Result / remaining scope | Procedure and expected behavior |
 |---|---|---|
-| INV01 | **OPEN ISSUE** — 2026-10-14: user reports a real jammed Glock returned to hotbar after inventory drag-drop or creative deletion, with Independent dual wield enabled. This was not VR tossing. Actual duplication versus server rejection/resync is unconfirmed. | Priority before four-holster work: copied test world, unique named Glock, compare jammed/unjammed and main/offhand; record slot, item count in inventory + cursor + dropped entities before/after and after rejoin. Compare dual OFF and ordinary non-gun deletion. Do not mark fixed from visual disappearance alone. |
-| T09-11 | **OPEN ISSUE** — Observer saw slide/hammer/cylinder movement and emptying, but gun floats above avatar hand. Capture gun/vanilla-item comparison, both Visor versions and world scale. TOML observer mismatch is still untested; no height fix claimed. | Flat friend watches shot slide motion, cylinder emptying, loader use; observers with different TOML files / Matching clients see custom rendering; mismatched observer uses native rendering. Remote prefire charging remains pending |
+| INV01 | **OPEN ISSUE** — 2026-10-14: user reports a real jammed Glock returned to hotbar after inventory drag-drop or creative deletion, with Independent dual wield enabled. This was not VR tossing. Actual duplication versus server rejection/resync is unconfirmed. | Only if investigating the original report. Reuse DW5-IDENTITY observations in a copied test world with a unique named Glock, compare jammed/unjammed and main/offhand; record slot, item count in inventory + cursor + dropped entities before/after and after rejoin. Compare dual OFF and ordinary non-gun deletion. Do not mark fixed from visual disappearance alone. |
+| T09-11 | **OPEN ISSUE** — Observer saw slide/hammer/cylinder movement and emptying, but gun floats above avatar hand. Use DW5-POSE for alignment and T09-12 for a separate mismatched-profile session. TOML observer mismatch is still untested; no height fix claimed. | Flat friend watches shot slide motion, cylinder emptying, loader use; observers with different TOML files / Matching clients see custom rendering; mismatched observer uses native rendering. Remote prefire charging remains pending |
 | I02 | **OPEN ISSUE** — Sword swing/bare-hand punch/grab suppression worked; torch placement failed. Retest torch offhand Use separately. New holstered block damage is DW26. | Grab=USE and TRIGGER work. Away from valid zones, torch placement, sword swing, bare-hand punch, GUI pointing work with gun in other hand. A grabbed gun part must not punch/mine accidentally. |
 | O04 | **OPEN ISSUE** — User confirmed optic name PK06; lower viewing area not magnified. No new fix claimed; provide exact pack/display ID if investigating. | Record exact variant ID, viewing area and shader state. Missing lower-view magnification remains unresolved; not a promised 0.9.2 fix and not a blocker for validating the pistol reload mechanism. |
 | NEW-SPAS | **OPEN ISSUE** — User says small charging handle cannot be pulled. Mechanism refinement pending; no alpha.4 fix claimed. | SPAS-12 pump mode and semi-auto selector: shoot/cycle/reload/count; check small charging handle zone against calibrated region. |
-| NEW-M1014 | **OPEN ISSUE** — User reports no support zone; refinement pending. Do not waste time repeatedly testing before a fix. | M1014 semi-auto firing, loading/manual action and front support acquisition/steering. |
+| NEW-M1014 | **OPEN ISSUE** — original support placement report. | Use A9-SUPPORT for the newer calibration candidate. Do not rerun the full profile to verify this one report. Keep other animation checks separate. |
 | NEW-SWIM | **OPEN ISSUE** — Player reported downward pull while swimming; no headset confirmation of resolution recorded. | Physical held gun: swim without pressing buttons; compare flat/Button and addon OFF in copied setup. |
 
 ## Monitor only
@@ -361,7 +322,6 @@ These are source fixes, not headset passes. Match protocol 33 on client/server (
 | ID | Result / remaining scope | Procedure and expected behavior |
 |---|---|---|
 | T09-10 | **MONITOR** — Flicker also occurred without addon and stopped after reboot; later recurrence in modpack with general slowdown. Do not reproduce every old crash/flicker combination routinely. Capture timestamp/log if it returns; cause unconfirmed. | Flatscreen without shaders: play before and after Z, hold scope item, switch attachments; repeat a VR/flat transition / Watch for whole-world flicker or prior crashes. Framebuffer preparation now runs only in VR; this is a candidate isolation change, not a confirmed flicker fix |
-| R03 | **MONITOR** — Flicker also occurred without addon and stopped after reboot; later recurrence in modpack with general slowdown. Do not reproduce every old crash/flicker combination routinely. Capture timestamp/log if it returns; cause unconfirmed. | Old/new world holding scope, Z attachment GUI/slot changes/rejoin in flat/VR, main-menu VR transition, shaders off/on. Report crash or flashing timestamp. Flashing previously occurred without addon. |
 
 ## Completed results — keep, no routine repeat
 
@@ -389,11 +349,50 @@ These are source fixes, not headset passes. Match protocol 33 on client/server (
 | S03 | **PASS** — User reported main behavior OK in 0.7.0; Glock/M4/M870 basic handling also passed 0.9.2. Do not repeat unchanged basic behavior; additional guns are separate. | Live ejection, spent ejection and held preview all use 12g casing asset; verify new casing scale (F05). |
 | I04 | **PASS** — Single-gun flat/VR switching reported OK in 0.7.0 and 0.9.2. New dual transition is DW06, not a repeat of this baseline. | OFF/AUTO and Physical/Buttons transitions, restart: normal flat TaCZ behavior, no stuck action. OFF is not complete mod unloading. |
 | DW01 | **PASS** — User reported both pistols draw correctly. Do not repeat the original two-pistol case; offhand-only and two-shotgun cases are DW21. | Draw right, then left pistol with Grip near each holster. — Both remain visible and independently held. No inventory copies or selected-slot swaps. |
+| FIX-N01 | **PASS** - user reports OK on alpha.5.1; preserve tested scope. | MK23 Physical and Advanced: manual mode shot/rack; auto mode last round; compare Button/flat / No automatic hand-rack clip sound on physical shots; real shot and deliberate action sounds remain. Auto-last cause was not reproduced from the bundled upstream clip, so test the installed pack |
+| G02 | **PASS** - user reports OK on alpha.5.1; preserve tested scope. | Partial rack ejects nothing, full rack ejects once at rearward completion, holding there repeats nothing. Five complete live racks discard five rounds if available. Record sound and live/spent size issues. |
+| DW20 | **PASS** - user reports OK on alpha.5.1. Explicit cross-hand holster transfer is a separate new check. | Keep right gun drawn; change only left hotbar between guns, tool and empty slot. Repeat reversed. — Unchanged hand stays drawn; its reload is not cancelled. |
+| DW21 | **PASS (local first-person scope)** - user reports OK on alpha.5.1. Third-person/multiplayer models and arm alignment remain separate open issues. | Main selected slot empty, offhand Glock; then two shotguns. — Each assigned gun visible and independently drawable. |
+| DW22 | **PASS** - user alpha.6 result; preserve tested scope. | Fire shotgun and Glock, then two Glocks simultaneously. — Glock keeps its own firing interval; both shot sounds play. |
+| DW23 | **PASS** - user alpha.6 result; preserve tested scope. | Reload Glock, Deagle and CZ75 independently and together; cancel one. — Native keyframe sounds play, cancelled gun stops its own sequence. |
+| DW25 | **PASS** - user alpha.6 result; preserve tested scope. | Compare both eyes over snow/water using GUN and WRIST HUD. — Dark readable background; consistent text between eyes. |
+| DW26 | **PASS** - user alpha.6 result; preserve tested scope. | Holster gun and mine dirt; draw it and repeat; switch to pickaxe. — Holstered gun allows fist-speed mining, drawn gun fires, pickaxe mines normally. |
+| H4-01 | **PASS** - user alpha.6 result; preserve tested scope. | Four holsters / assignment rules: enable, put two pistols and two rifles in hotbar with tools between. Ascending/descending maps correct slots; all four visible with a tool selected. No extra inventory items. |
+| H4-02 | **PASS** - user alpha.6 result; preserve tested scope. | Bind all mounts; wrong gun class and duplicate binding stay empty with one chat line, not per-tick spam. Replace invalid with valid then invalid again: one new warning. Disabled mount stays empty. |
+| H4-03 | **PASS** - user alpha.6 result; preserve tested scope. | Lock ON: either radial and main wheel/number selection cannot steal other selected TaCZ slot. OFF: unheld collision follows Visor. Held gun protected regardless; ordinary tool collision unchanged. |
+| H4-04 | **PASS** - user alpha.6 result; preserve tested scope. | Empty required ON: selected mounted/holstered gun counts empty, actual tool blocks draw. OFF: draw switches away from tool and tool remains in original slot. Held gun cannot be replaced. Release returns gun to its reserved mount. |
+| H4-05 | **PASS** - user alpha.6 result; preserve tested scope. | Hold Grab outside mount, move inside: no draw. Release/repress inside draws once. An already-cancelled press cannot draw. Release remains handled after leaving zone; menu/focus loss does not auto-regrab. Test while holding another mod's item. |
+| FIX-N03 | **PASS** - user alpha.6 result; preserve tested scope. Check the dual support-hand cursor with DW24. | Pistol and rifle: hold gun, engage/disengage support, transfer bolt hand, holster; open wrist/menu GUI / Occupied hands' world aiming marks disappear; free hands' marks return; GUI cursor remains usable |
+| FIX-N04 | **PASS** - user alpha.6 result; preserve tested scope. Cylinder close effort tracked in A7-FLICK. | Physical revolver: main Use then 2 cm left; open, 8 cm deliberate right stroke and stop; tilt upward and shake; pink eject / Same opening/closing/shake gestures as Advanced. Physical live rounds recover automatically without catching; spent cases never become ammo. Advanced still needs empty catching hand. Check survival totals, full inventory overflow, speedloader and single-round loading |
+| FIX-N05 | **PASS** - user alpha.6 result; preserve tested scope. The related A7-BOLT expectation was superseded by A8-BOLT. | M700 open bolt: sweep forward and down in one motion through orange handle; repeat straight down at rear, lateral miss and reverse motion / Forward/down chambers once and locks; down-only at rear cannot close open bolt. Test Physical and Advanced with support transfer |
+| FIX-N06 | **PASS** - user alpha.6 result; preserve tested scope. | Gun tooltips: base physical gun, button-only gun, unsupported custom gun/display; edit review TOML and reload / B/P/AH reflect actual profiles; pack/calibration labels follow exact gun/display entry. Unlisted stays unverified. Invalid file shows error and does not overwrite file or calibration |
+| AH52 | **PASS** - user alpha.6 result; preserve tested scope. | Controls: cycle Button -> Physical -> Advanced -> Button. Button keeps native reload; Physical has no holster/toss/inspection. Switching mid reload recovers reserved ammo once. |
+| AH55 | **PASS** - user alpha.6 result; preserve tested scope. | Grab body with either hand, grab a second part with the other, release first, repeat. No snap during carry handoff. Return the gun's handle to its holster and release the final hand; no toss required. |
+| AH56 | **PASS** - user alpha.6 result; preserve tested scope. | While held, offhand radial cannot select the gun's occupied hotbar slot; other slots still work. After holstering, slot selection is normal. |
+| AH57 | **PASS** - user alpha.6 result; preserve tested scope. New deliberate slide lock tracked in A7-LOCK. | Advanced one-hand pistol reload: hold body in offhand OR leave gun holstered; main Use drops mag. Main Grip at pouch retrieves replacement; move to green magwell and release Grip. Use releases locked slide; otherwise rack with free main Grip. No shots until normal main grip restored. Repeat partial magazine, empty magazine, disconnect and focus loss; count inventory + gun + chamber. No airborne reload. |
+| AH47 | **PASS** - user alpha.6 result; preserve tested scope. | Glock waist and M4/P90 chest holsters: visible grip equals pickup location. Downward roomscale crouch follows two-thirds of head movement (30 cm head -> 20 cm holster). Walk and stop to test gradual recenter; stationary looking should not orbit holster. Test lean, roomscale, snap turn, left hand and world scale. Movement is a head-based estimate, not torso tracking. Saved Y numbers retained; menu shows Y from eyes. |
 
 ## Merged IDs — reference only
 
 | ID | Result / remaining scope | Procedure and expected behavior |
 |---|---|---|
+| DW4-IDENTITY | **MERGED** — use DW5-IDENTITY. | Same two-item test. Include the other slot, the flat transition and rejoin. |
+| DW4-ASSIST | **MERGED** — use DW6-ROUTE. | Physical binding variants and radial priority are in the current mode checks. |
+| DW4-MODE | **MERGED** — use DW6-ROUTE. | Run one mode round trip and watch for stale hand or HUD state. |
+| DW-CYCLE01 | **MERGED** — use DW6-ROUTE. | The old Physical Grip instruction was superseded in alpha.4. Keep the mirrored hand check. |
+| DW-CYCLE02 | **MERGED** — use DW6-ROUTE. | Keep the fresh press and Advanced mount priority checks. |
+| DW-CYCLE03 | **MERGED** — use DW6-ROUTE. | Include the tool, Button and ineligible-state negatives. The other item count must stay unchanged. |
+| DW-STOW02 | **MERGED** — use DW-STOW01. | Same setup. Record the same-tick release separately. A stowed item must not start an action or change the other count. |
+| A10-LEGACY | **MERGED** — use DW5-STATE. | Compare ordinary Single and Dual Physical routes. Neither should enter the separate Advanced tactical flow. |
+| A6-POSE | **MERGED** — use DW5-POSE. | Check local duplicates and observer alignment separately. No multiplayer pass inferred. See THIRD-PERSON-POSE-DESIGN.md. |
+| DW11 | **MERGED** — use DW5-POSE. | For the observer subcase, compare both hands in use and stowed, including origins and duplicate models. |
+| DW16 | **MERGED** — use H4-06. | Use the offhand mount for the save, cancel and rejoin test. Check the main mount is unchanged. |
+| DW19 | **MERGED** — use DW10. | Include recenter, looking down and sideways, walking and crouching. Both mounts should recenter together. |
+| DW17 | **MERGED** — use DW09. | Use the two-long-item variant and check both held, independent feedback and separate stows. |
+| DW02 | **MERGED** — use DW22. | Earlier independent counts were provisionally OK. The remaining mixed cooldown and audio report passed in DW22. |
+| DW03 | **MERGED** — use DW23. | Earlier independent reload and counts were reported OK. Remaining pistol audio passed in DW23. |
+| G01 | **MERGED** — use F01. | 0.9.2 normal accounting passed. Only immediate response timing remained for this pair. Separate new Advanced tests stay open. |
+| R03 | **MERGED** — use T09-10. | Same flicker report. Keep one timestamp and log, with the world, shader, UI and transition context if it recurs. |
 | DW15 | **MERGED** — Use DW23 for both-pistol audio plus cancelling one; include staggered identical pistols and no completion sound on cancellation. | Reload both identical pistols with a small delay; holster one midway. — Each reload has sound; stopping one does not stop the other's clip. No completion cue for the holstered/cancelled reload. |
 | FIX-N02 | **MERGED** — Use DW26 for holstered mining/pickaxe; DW07 retains passed door/button result. Keep tool held-trigger/focus/slot subcases from this procedure if not covered there. | Advanced holster gun, Trigger to hit/mine; Use away from handle; draw/fire/holster; switch to pickaxe and repeat press/hold/release / Holstered inputs reach Visor; selected gun does not fire. Tool trigger works after slot changes, focus loss and menus. Include both hand assignments; tool report remains unconfirmed until reproduced/tested |
 | AH60 | **MERGED** — Do not run separately. Covered by T09-13. Prior procedure retained below for traceability; current target expectations take precedence. | M700 Physical: transfer to offhand, cycle bolt, bring main hand to handle. It must NOT snap automatically. Press main Use near the handle: snap back and restore firing grip. Moving the offhand must still steer the muzzle. |
@@ -441,13 +440,13 @@ P01–P07 apply separately to Glock 17, M1911, P320, M9A4, Deagle, Golden Deagle
 | MP5 | Basic/jam behavior reported OK; held-pull-forward problem reported | F04 continuous return/repeated rack and release variants |
 | SCAR-L/H | T09-01 support retention passed | Unreported profile/ammo/interruption edge cases |
 | Revolvers | T09-03/04/05/07 and T11-01/02 reported OK | Physical gesture/recovery additions, speedloader offhand Use, each profile and observer |
-| Other magazine pistols | No complete per-gun matrix results | P01–P07 by gun; silent dual Deagle/CZ75 reload now DW23 |
+| Other magazine pistols | No complete per-gun matrix results | P01–P07 by gun; dual Deagle/CZ75 audio passed DW23 |
 | New shotguns/Lone Eagle | Experimental mechanisms added | NEW-* rows; M1014/SPAS have open reports |
 
 ## Source and update policy
 
-Compiled from user messages through alpha.4, TESTING-CURRENT's prior contents, TESTING-DUAL-WIELD, TESTING-HISTORY-THROUGH-0.9.2, TEST-RESULTS-0.7.0, TESTING-PISTOLS-0.10.0 and DEVELOPMENT-0.13.0. Original documents remain as history; current instructions above override old version/protocol text and superseded mechanics. Unreported subcases were not silently passed. Update this file with future results; move a row to PASS only for the reported scope. A regression reopens only the affected case, with its reason and version.
+Reviewed through 0.14.2-alpha.6. Sources include user reports, TESTING-CURRENT's prior contents, TESTING-DUAL-WIELD, TESTING-HISTORY-THROUGH-0.9.2, TEST-RESULTS-0.7.0, TESTING-PISTOLS-0.10.0 and DEVELOPMENT-0.13.0. Original documents remain as history; current instructions above override old version/protocol text and superseded mechanics. Unreported subcases were not silently passed. Update this file with future results; move a row to PASS only for the reported scope. A regression reopens only the affected case, with its reason and version.
 
 ## Deferred development — not an acceptance test yet
 
-**3D muzzle flash (requested 2026-10-14):** player/user cannot see a VR flash. Add per-gun calibrated-muzzle flashes, stereo-correct depth, suppressor/pack behavior and simultaneous dual shots. Current dual model renderer suppresses native self flash. No implementation or pass claimed; do not spend time retesting until a candidate exists.
+The separate 3D effect request remains deferred. Current dual display-texture feedback is covered by A9-FEEDBACK. A visible texture does not establish a 3D effect or stereo acceptance.
